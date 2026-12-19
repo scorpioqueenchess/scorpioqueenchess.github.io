@@ -72,6 +72,32 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 #opcionesCorona button{font-size:2.4rem;padding:6px 0;line-height:1.1;display:flex;flex-direction:column;
   align-items:center;gap:2px}
 #opcionesCorona button small{font-size:.7rem;color:var(--suave)}
+#descNivel{width:var(--lado);margin:0;font-size:.85rem;color:var(--suave);text-align:center;min-height:2.4em}
+.capturas{flex:1;display:flex;align-items:center;flex-wrap:nowrap;overflow:hidden;margin:0 10px;
+  font-size:1.05rem;line-height:1;min-width:0}
+.capturas .pz{margin-right:-3px}
+.capturas .w{color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
+.capturas .b{color:#0e1a24;text-shadow:0 0 2px #fff,0 0 1px #fff}
+.capturas .ventaja{margin-left:10px;font-size:.85rem;font-weight:700;color:var(--acento)}
+.fondo{position:fixed;inset:0;background:rgba(10,20,30,.7);z-index:10;display:flex;align-items:flex-end;
+  justify-content:center;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .2s,visibility 0s .2s}
+.fondo.abierta{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s,visibility 0s}
+.hoja{background:var(--panel);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 18px 24px;
+  max-height:85vh;overflow-y:auto;transform:translateY(100%);transition:transform .25s}
+.fondo.abierta .hoja{transform:translateY(0)}
+.hoja h2{margin:0 0 10px;font-family:Georgia,serif;font-size:1.3rem}
+.hoja p,.hoja li{font-size:.95rem;line-height:1.5}
+.hoja ul{margin:8px 0;padding-left:20px}
+.hoja .nota{color:var(--suave);font-size:.85rem;margin:0 0 12px}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.dato{background:var(--fondo);border-radius:8px;padding:10px 6px;text-align:center}
+.dato b{display:block;font-size:1.4rem;color:var(--acento)}
+.dato span{font-size:.78rem;color:var(--suave)}
+.tabla-niveles{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:.9rem}
+.tabla-niveles th,.tabla-niveles td{padding:6px 4px;text-align:center;border-bottom:1px solid #3d6683}
+.tabla-niveles th:first-child,.tabla-niveles td:first-child{text-align:left}
+@media (prefers-reduced-motion:reduce){.fondo,.hoja{transition:none}}
 </style>
 </head>
 <body>
@@ -87,16 +113,19 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
   </label>
   <label class="solo-bot">Nivel
     <select id="nivel">
-      <option value="1">Principiante</option>
-      <option value="2" selected>Intermedio</option>
-      <option value="3">Avanzado</option>
-      <option value="4">Fuerte</option>
+      <option value="1">Muy fácil</option>
+      <option value="2" selected>Fácil</option>
+      <option value="3">Intermedio</option>
+      <option value="4">Avanzado</option>
+      <option value="5">Fuerte</option>
+      <option value="6">Maestro</option>
     </select>
   </label>
   <label class="solo-bot">Jugás con
     <select id="color">
       <option value="w" selected>Blancas</option>
       <option value="b">Negras</option>
+      <option value="r">Aleatorio</option>
     </select>
   </label>
   <label>Tiempo
@@ -108,14 +137,17 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
     </select>
   </label>
 </div>
+<p id="descNivel" class="solo-bot"></p>
 
 <div class="reloj" id="relojNegras">
   <span class="nombre" id="nombreNegras">Negras</span>
+  <span class="capturas" id="capturasNegras"></span>
   <span class="tiempo" id="tiempoNegras">05:00</span>
 </div>
 <div id="tablero" aria-label="Tablero de ajedrez"></div>
 <div class="reloj" id="relojBlancas">
   <span class="nombre" id="nombreBlancas">Blancas</span>
+  <span class="capturas" id="capturasBlancas"></span>
   <span class="tiempo" id="tiempoBlancas">05:00</span>
 </div>
 <div class="botones">
@@ -123,6 +155,8 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
   <button id="deshacer">Deshacer</button>
   <button id="girar">Girar tablero</button>
   <button id="sonido">Silenciar</button>
+  <button id="btnStats">Estadísticas</button>
+  <button id="btnGuia">Guía para principiantes</button>
 </div>
 <div id="jugadas"></div>
 <p id="aviso">Las partidas terminadas se guardan de forma anónima (solo las jugadas y el resultado) para mejorar el bot.</p>
@@ -154,6 +188,39 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
   </div>
 </div>
 
+<div id="guia" class="fondo" role="dialog" aria-modal="true" aria-label="Guía para principiantes" aria-hidden="true">
+  <div class="hoja">
+    <h2>Guía para principiantes</h2>
+    <p><b>Objetivo:</b> dar jaque mate al rey del rival, es decir, atacarlo de modo que no pueda escapar.</p>
+    <p><b>Cómo se mueven las piezas:</b></p>
+    <ul>
+      <li><b>Peón:</b> avanza una casilla (dos la primera vez) y captura en diagonal.</li>
+      <li><b>Torre:</b> en línea recta, horizontal o vertical.</li>
+      <li><b>Alfil:</b> en diagonal.</li>
+      <li><b>Caballo:</b> en forma de L, y es el único que puede saltar sobre otras piezas.</li>
+      <li><b>Dama:</b> como la torre y el alfil juntos.</li>
+      <li><b>Rey:</b> una casilla en cualquier dirección.</li>
+    </ul>
+    <p><b>Jugadas especiales:</b> el <b>enroque</b> (el rey y una torre se mueven juntos, si no se movieron antes y el camino está libre), la <b>captura al paso</b> (un peón captura a otro que acaba de avanzar dos casillas a su lado) y la <b>coronación</b> (un peón que llega al final se convierte en otra pieza).</p>
+    <p><b>Cómo jugar acá:</b> tocá una pieza tuya y los puntitos te muestran a dónde puede ir. Después tocá la casilla de destino. Si te hacen jaque, tenés que defender a tu rey.</p>
+    <p><b>Consejo:</b> para empezar, elegí el nivel "Muy fácil" o "Fácil".</p>
+    <div class="botones"><button id="cerrarGuia">Entendido</button></div>
+  </div>
+</div>
+
+<div id="stats" class="fondo" role="dialog" aria-modal="true" aria-label="Mis estadísticas" aria-hidden="true">
+  <div class="hoja">
+    <h2>Mis estadísticas</h2>
+    <p class="nota">Cuentan las partidas terminadas contra la compu. Se guardan solo en este navegador.</p>
+    <div id="statsResumen"></div>
+    <div id="statsNiveles"></div>
+    <div class="botones">
+      <button id="borrarStats">Borrar estadísticas</button>
+      <button id="cerrarStats">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <script src="libs/chess.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js';document.head.appendChild(s);"></script>
 <script>
 // Arranca recién cuando terminó de cargar chess.js (local o del respaldo en internet).
@@ -171,12 +238,17 @@ let modo = "bot";        // "bot" = contra la compu, "dos" = 2 jugadores
 let colorHumano = "w";   // color con el que juega la persona contra la compu
 let nivel = "2";
 
-// Cada nivel: "skill" es la fuerza de Stockfish (0 a 20) y "ms" el tiempo que piensa.
+// Cada nivel: "skill" es la fuerza de Stockfish (0 a 20), "depth" cuántas jugadas mira
+// por adelantado (o "ms" el tiempo que piensa) y "azar" la probabilidad de que juegue
+// una jugada cualquiera, como un principiante que se distrae. Son valores iniciales:
+// se van a ajustar con las partidas reales.
 const NIVELES = {
-  "1": {skill: 0,  ms: 150},
-  "2": {skill: 5,  ms: 400},
-  "3": {skill: 10, ms: 800},
-  "4": {skill: 16, ms: 1500}
+  "1": {skill: 0,  depth: 1, azar: 0.35, desc: "Mueve casi sin pensar y regala piezas seguido. Ideal si estás empezando."},
+  "2": {skill: 0,  depth: 2, azar: 0.15, desc: "Comete errores a menudo. Se le puede ganar atacando con cuidado."},
+  "3": {skill: 2,  depth: 4, azar: 0.04, desc: "Juega bastante bien, pero se equivoca. Un desafío para quien juega de vez en cuando."},
+  "4": {skill: 8,  ms: 300,  azar: 0,    desc: "Rara vez regala piezas. Hay que jugar con atención."},
+  "5": {skill: 14, ms: 800,  azar: 0,    desc: "Calcula con profundidad. Difícil para la mayoría."},
+  "6": {skill: 20, ms: 1500, azar: 0,    desc: "Juega al máximo de este motor. Casi imposible de ganar."}
 };
 
 // --- Sonidos (Web Audio, generados por código: no hay archivos de audio) ---
@@ -384,12 +456,35 @@ function revisarBot(){
   buscando = true;
   cancelar = false;
   const n = NIVELES[nivel];
+  if(Math.random() < n.azar){
+    // Jugada cualquiera: imita los descuidos de un principiante.
+    const posibles = juego.moves({verbose:true});
+    if(posibles.length){
+      temporizadorAzar = setTimeout(function(){
+        temporizadorAzar = null;
+        buscando = false;
+        if(!turnoDelBot()) return;
+        const m = posibles[Math.floor(Math.random() * posibles.length)];
+        juego.move({from: m.from, to: m.to, promotion: m.promotion || "q"});
+        actualizar();
+      }, 300 + Math.random() * 500);
+      return;
+    }
+  }
   motor.postMessage("setoption name Skill Level value " + n.skill);
   motor.postMessage("position fen " + juego.fen());
-  motor.postMessage("go movetime " + n.ms);
+  motor.postMessage(n.depth ? "go depth " + n.depth : "go movetime " + n.ms);
 }
 
+let temporizadorAzar = null;
+
 function cancelarBot(){
+  if(temporizadorAzar){
+    clearTimeout(temporizadorAzar);
+    temporizadorAzar = null;
+    buscando = false;
+    return;
+  }
   if(buscando){
     cancelar = true;
     motor.postMessage("stop");
@@ -473,8 +568,56 @@ function listaJugadas(){
   caja.scrollTop = caja.scrollHeight;
 }
 
+// --- Material capturado ---
+const VALORES = {p: 1, n: 3, b: 3, r: 5, q: 9};
+const INICIALES = {p: 8, n: 2, b: 2, r: 2, q: 1};
+const ORDEN_CAPTURAS = ["q", "r", "b", "n", "p"];
+
+function dibujarCapturas(idCaja, colorRival, ventaja){
+  const caja = document.getElementById(idCaja);
+  caja.innerHTML = "";
+  const tab = juego.board();
+  const cont = {p: 0, n: 0, b: 0, r: 0, q: 0};
+  for(let f = 0; f < 8; f++){
+    for(let c = 0; c < 8; c++){
+      const p = tab[f][c];
+      if(p && p.color === colorRival && p.type !== "k") cont[p.type]++;
+    }
+  }
+  ORDEN_CAPTURAS.forEach(function(t){
+    const faltan = Math.max(0, INICIALES[t] - cont[t]);
+    for(let i = 0; i < faltan; i++){
+      const s = document.createElement("span");
+      s.className = "pz " + colorRival;
+      s.textContent = PIEZAS[t] + "\uFE0E";
+      caja.appendChild(s);
+    }
+  });
+  if(ventaja > 0){
+    const v = document.createElement("span");
+    v.className = "ventaja";
+    v.textContent = "+" + ventaja;
+    caja.appendChild(v);
+  }
+}
+
+function actualizarCapturas(){
+  const tab = juego.board();
+  const mat = {w: 0, b: 0};
+  for(let f = 0; f < 8; f++){
+    for(let c = 0; c < 8; c++){
+      const p = tab[f][c];
+      if(p && p.type !== "k") mat[p.color] += VALORES[p.type];
+    }
+  }
+  // Lo que capturaron las blancas son piezas negras que faltan, y al revés.
+  dibujarCapturas("capturasBlancas", "b", mat.w - mat.b);
+  dibujarCapturas("capturasNegras", "w", mat.b - mat.w);
+}
+
 function actualizar(){
   dibujar();
+  actualizarCapturas();
   refrescarEstado();
   listaJugadas();
   actualizarRelojes();
@@ -489,6 +632,7 @@ function actualizar(){
     cerrarCoronacion();
     if(!finMostrado) sonar("fin");
     guardarPartida();
+    registrarEstadistica();
     mostrarFin();
   }
 }
@@ -586,6 +730,139 @@ function guardarPartida(){
   } catch(e){}
 }
 
+// --- Estadísticas personales (se guardan solo en este navegador) ---
+const CLAVE_STATS = "scorpioqueen_stats_v1";
+let estadisticaRegistrada = false;
+
+function statsVacias(){ return {g: 0, p: 0, t: 0, racha: 0, mejor: 0, niveles: {}}; }
+
+function leerStats(){
+  try{
+    const t = localStorage.getItem(CLAVE_STATS);
+    if(t){
+      const s = JSON.parse(t);
+      if(s && typeof s.g === "number" && s.niveles) return s;
+    }
+  } catch(e){}
+  return statsVacias();
+}
+
+function guardarStats(s){
+  try{ localStorage.setItem(CLAVE_STATS, JSON.stringify(s)); } catch(e){}
+}
+
+function registrarEstadistica(){
+  if(estadisticaRegistrada || modo !== "bot") return;
+  if(juego.history().length < 2) return;
+  estadisticaRegistrada = true;
+  const r = resultadoYMotivo().resultado;
+  const s = leerStats();
+  const lv = s.niveles[nivel] || {g: 0, p: 0, t: 0};
+  const gane = (r === "blancas" && colorHumano === "w") || (r === "negras" && colorHumano === "b");
+  if(r === "tablas"){
+    s.t++; lv.t++;
+  } else if(gane){
+    s.g++; lv.g++; s.racha++;
+    if(s.racha > s.mejor) s.mejor = s.racha;
+  } else {
+    s.p++; lv.p++; s.racha = 0;
+  }
+  s.niveles[nivel] = lv;
+  guardarStats(s);
+}
+
+const NOMBRES_NIVEL = {"1": "Muy fácil", "2": "Fácil", "3": "Intermedio", "4": "Avanzado", "5": "Fuerte", "6": "Maestro"};
+
+function dibujarStats(){
+  const s = leerStats();
+  const total = s.g + s.p + s.t;
+  const resumen = document.getElementById("statsResumen");
+  const niveles = document.getElementById("statsNiveles");
+  resumen.innerHTML = "";
+  niveles.innerHTML = "";
+  if(total === 0){
+    const p = document.createElement("p");
+    p.textContent = "Todavía no terminaste partidas contra la compu. Jugá una y vas a verla acá.";
+    resumen.appendChild(p);
+    return;
+  }
+  const grilla = document.createElement("div");
+  grilla.className = "datos";
+  [["Jugadas", total], ["Ganadas", s.g], ["Perdidas", s.p], ["Tablas", s.t], ["Racha actual", s.racha], ["Mejor racha", s.mejor]].forEach(function(d){
+    const caja = document.createElement("div");
+    caja.className = "dato";
+    const n = document.createElement("b");
+    n.textContent = d[1];
+    const e = document.createElement("span");
+    e.textContent = d[0];
+    caja.appendChild(n);
+    caja.appendChild(e);
+    grilla.appendChild(caja);
+  });
+  resumen.appendChild(grilla);
+
+  const tabla = document.createElement("table");
+  tabla.className = "tabla-niveles";
+  const cab = document.createElement("tr");
+  ["Nivel", "G", "P", "T"].forEach(function(t){
+    const th = document.createElement("th");
+    th.textContent = t;
+    cab.appendChild(th);
+  });
+  tabla.appendChild(cab);
+  Object.keys(NOMBRES_NIVEL).forEach(function(k){
+    const lv = s.niveles[k];
+    if(!lv) return;
+    const fila = document.createElement("tr");
+    [NOMBRES_NIVEL[k], lv.g, lv.p, lv.t].forEach(function(v){
+      const td = document.createElement("td");
+      td.textContent = v;
+      fila.appendChild(td);
+    });
+    tabla.appendChild(fila);
+  });
+  niveles.appendChild(tabla);
+}
+
+// --- Paneles que se deslizan desde abajo (guía y estadísticas) ---
+function abrirHoja(id){
+  const e = document.getElementById(id);
+  e.classList.add("abierta");
+  e.setAttribute("aria-hidden", "false");
+}
+
+function cerrarHoja(id){
+  const e = document.getElementById(id);
+  e.classList.remove("abierta");
+  e.setAttribute("aria-hidden", "true");
+}
+
+["guia", "stats"].forEach(function(id){
+  document.getElementById(id).addEventListener("click", function(e){
+    if(e.target === this) cerrarHoja(id);
+  });
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){ cerrarHoja("guia"); cerrarHoja("stats"); }
+});
+document.getElementById("btnGuia").onclick = function(){ abrirHoja("guia"); };
+document.getElementById("cerrarGuia").onclick = function(){ cerrarHoja("guia"); };
+document.getElementById("btnStats").onclick = function(){ dibujarStats(); abrirHoja("stats"); };
+document.getElementById("cerrarStats").onclick = function(){ cerrarHoja("stats"); };
+
+let confirmandoBorrado = false;
+document.getElementById("borrarStats").onclick = function(){
+  if(!confirmandoBorrado){
+    confirmandoBorrado = true;
+    this.textContent = "¿Seguro? Tocá de nuevo";
+    return;
+  }
+  confirmandoBorrado = false;
+  this.textContent = "Borrar estadísticas";
+  guardarStats(statsVacias());
+  dibujarStats();
+};
+
 // --- Fin de la partida ---
 let finMostrado = false;
 
@@ -619,10 +896,13 @@ function nuevaPartida(){
   cerrarFin();
   finMostrado = false;
   partidaGuardada = false;
+  estadisticaRegistrada = false;
   cancelarBot();
   modo = document.getElementById("modo").value;
   nivel = document.getElementById("nivel").value;
-  colorHumano = document.getElementById("color").value;
+  const eleccionColor = document.getElementById("color").value;
+  colorHumano = eleccionColor === "r" ? (Math.random() < 0.5 ? "w" : "b") : eleccionColor;
+  document.getElementById("descNivel").textContent = NIVELES[nivel].desc;
 
   const botones = document.querySelectorAll(".solo-bot");
   for(let i = 0; i < botones.length; i++){
