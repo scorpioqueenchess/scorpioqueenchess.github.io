@@ -6,250 +6,466 @@
 <title>ScorpioQueen</title>
 <style>
 :root{
-  --lado:min(94vw,520px);
-  --fondo:#1d3547; --panel:#26475e; --clara:#dbe6ec; --oscura:#5b88a6;
-  --acento:#f2b134; --texto:#eef3f6; --suave:#9fb7c6;
+  --fondo:#141d24; --panel:#1f2f3d; --panel2:#273b4d; --borde:#365166;
+  --clara:#dbe6ec; --oscura:#5b88a6;
+  --acento:#f2b134; --verde:#2ecc71; --rojo:#e74c3c;
+  --texto:#eef3f6; --suave:#9fb7c6;
+  --ancho-sidebar:215px; --ancho-der:290px;
+  --lado:min(94vw, 560px);
 }
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
-body{margin:0;min-height:100vh;background:var(--fondo);color:var(--texto);
-  font-family:system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;
-  align-items:center;padding:6px 0 28px;gap:10px}
+body{
+  margin:0; min-height:100vh; background:var(--fondo); color:var(--texto);
+  font-family:system-ui,"Segoe UI",sans-serif;
+  display:flex; flex-direction:column;
+}
 .oculto{display:none!important}
 
-/* --- Barra superior --- */
-.barra{width:var(--lado);display:flex;align-items:center;gap:8px;padding:4px 0}
-.barra h1{font-family:Georgia,serif;font-size:1.4rem;margin:0;flex:1;text-align:center}
-.btn-menu{background:var(--panel);color:var(--texto);border:1px solid #3d6683;border-radius:8px;
-  width:44px;height:44px;font-size:1.4rem;line-height:1;cursor:pointer;padding:0;flex:none}
-.btn-menu:hover{background:#2f5873}
-.btn-menu:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
-.btn-menu-espacio{width:44px;height:44px;flex:none}
+/* --- Layout general --- */
+.app-layout{display:flex; flex:1; min-height:100vh; width:100%;}
 
-/* --- Columna principal (cada bloque tiene su "order" para poder girar los relojes) --- */
-.columna{width:var(--lado);display:flex;flex-direction:column;gap:10px;align-items:center}
-#relojNegras{order:1}
-.tablero-wrap{order:2;width:100%}
-#relojBlancas{order:3}
-.fila-info{order:4}
-#jugadas{order:5}
-#aviso{order:6}
-#apoyo{order:7}
+/* Sidebar izquierda (PC) */
+.sidebar{
+  width:var(--ancho-sidebar); background:#101820; border-right:1px solid var(--borde);
+  display:flex; flex-direction:column; padding:12px 10px; gap:8px; flex:none;
+  position:sticky; top:0; height:100vh; overflow-y:auto; z-index:15;
+}
+.logo{
+  font-family:Georgia,serif; font-size:1.2rem; font-weight:700; color:var(--texto);
+  padding:4px 6px 14px; display:flex; align-items:center; gap:6px;
+  white-space:nowrap;
+}
+.logo .ic{color:#fff; font-size:1.3rem; line-height:1}
+.logo span{color:var(--acento)}
 
-.reloj{width:100%;background:var(--panel);border-radius:8px;padding:8px 14px;
-  display:flex;justify-content:space-between;align-items:center;font-size:1.1rem;
-  font-variant-numeric:tabular-nums}
-.reloj .nombre{color:var(--suave);font-size:.9rem}
-.reloj .tiempo{font-weight:700;letter-spacing:.5px}
-.reloj.activo{box-shadow:inset 0 0 0 2px var(--acento)}
+.sidebar-titulo{
+  margin:4px 6px 2px; font-size:.72rem; color:var(--suave);
+  text-transform:uppercase; letter-spacing:.5px;
+}
+
+.btn-side{
+  width:100%; background:var(--panel); color:var(--texto); border:1px solid var(--borde);
+  border-radius:8px; padding:10px 12px; cursor:pointer; font-size:.88rem;
+  text-align:left; display:flex; align-items:center; gap:8px;
+}
+.btn-side:hover{background:var(--panel2)}
+.btn-side.destacado{
+  background:var(--acento); color:#141d24; font-weight:700; border-color:var(--acento);
+}
+.btn-side.destacado:hover{filter:brightness(1.08)}
+.btn-side.peligro{
+  border-color:#7a3535; color:#ffd6d6;
+}
+.btn-side.peligro:hover{background:#4a2424}
+
+.sidebar-pie{
+  margin-top:auto; padding-top:10px; border-top:1px solid var(--borde);
+  display:flex; flex-direction:column; gap:6px;
+}
+.sidebar-pie a{
+  text-align:center; text-decoration:none; font-size:.82rem; padding:8px;
+  border-radius:8px; background:var(--panel); color:var(--texto); border:1px solid var(--borde);
+}
+
+/* --- Barra superior móvil --- */
+.topbar{
+  display:none; width:100%; background:#101820; border-bottom:1px solid var(--borde);
+  padding:8px 10px; align-items:center; justify-content:space-between; gap:8px;
+  position:sticky; top:0; z-index:18;
+}
+.topbar .logo{padding:0; font-size:1.1rem}
+.topbar-btns{display:flex; gap:6px}
+.icon-btn{
+  background:var(--panel); color:var(--texto); border:1px solid var(--borde);
+  border-radius:8px; height:38px; min-width:38px; padding:0 10px; font-size:1rem;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+}
+.icon-btn:hover{background:var(--panel2)}
+
+/* --- Zona central --- */
+.contenedor-principal{
+  flex:1; display:flex; justify-content:center; align-items:flex-start;
+  gap:18px; padding:14px 16px 28px; max-width:1200px; margin:0 auto; width:100%;
+}
+.columna-juego{
+  width:var(--lado); display:flex; flex-direction:column; gap:8px; align-items:center; flex:none;
+}
+.reloj{
+  width:100%; background:var(--panel); border-radius:8px; padding:8px 12px;
+  display:flex; justify-content:space-between; align-items:center; font-size:1.05rem;
+  font-variant-numeric:tabular-nums; border:1px solid var(--borde);
+}
+.reloj .nombre{color:var(--suave); font-size:.88rem; display:flex; align-items:center; gap:6px}
+.reloj .tiempo{font-weight:700; letter-spacing:.5px}
+.reloj.activo{box-shadow:inset 0 0 0 2px var(--acento); border-color:var(--acento)}
 .reloj.activo .tiempo{color:var(--acento)}
-#tablero{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
-  border-radius:6px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.35);user-select:none}
-.casilla{aspect-ratio:1;min-width:0;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;
-  cursor:pointer;font-size:calc(var(--lado) / 8 * .82);line-height:1}
+
+/* Tablero */
+.tablero-wrap{width:100%; position:relative}
+#tablero{
+  width:100%; aspect-ratio:1; display:grid;
+  grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr);
+  border-radius:6px; overflow:hidden; box-shadow:0 8px 28px rgba(0,0,0,.4);
+  user-select:none; border:2px solid #0d141a; background:#0d141a;
+}
+.casilla{
+  aspect-ratio:1; min-width:0; min-height:0; overflow:hidden; position:relative;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  font-size:calc(var(--lado) / 8 * .82); line-height:1;
+}
 .clara{background-color:var(--clara)}
 .oscura{background-color:var(--oscura)}
-.ultima{background-image:linear-gradient(rgba(242,177,52,.5),rgba(242,177,52,.5))}
+.ultima{background-image:linear-gradient(rgba(242,177,52,.45),rgba(242,177,52,.45))}
 .sel{background-image:linear-gradient(rgba(242,177,52,.85),rgba(242,177,52,.85))}
-.jaque{background-image:radial-gradient(circle,rgba(220,40,40,.85) 0,rgba(220,40,40,0) 75%)}
-.legal::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,40,55,.35)}
-.captura::after{content:"";position:absolute;inset:6%;border-radius:50%;border:5px solid rgba(20,40,55,.35)}
-.pieza{position:relative;z-index:1}
-.w{color:#fff;text-shadow:0 0 2px #000,0 1px 3px #000}
-.b{color:#16202a;text-shadow:0 0 1px rgba(255,255,255,.45)}
-.coord{position:absolute;font-size:calc(var(--lado) / 8 * .17);color:rgba(20,40,55,.6);
-  font-family:system-ui,sans-serif;z-index:0}
-.coord.n{top:3px;left:4px}
-.coord.l{bottom:2px;right:4px}
+.jaque{background-image:radial-gradient(circle,rgba(220,40,40,.9) 0,rgba(220,40,40,0) 75%)}
+.legal::after{content:""; position:absolute; width:28%; height:28%; border-radius:50%; background:rgba(20,40,55,.38)}
+.captura::after{content:""; position:absolute; inset:6%; border-radius:50%; border:5px solid rgba(20,40,55,.38)}
 
-/* --- Estado y flechas (debajo del tablero, flechas a la derecha) --- */
-.fila-info{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
-#estado{flex:1;min-height:1.5em;font-size:.95rem;text-align:left}
-.flechas{display:flex;gap:6px;flex:none}
-.flechas button{width:40px;height:40px;border-radius:50%;background:var(--panel);
-  border:1px solid #3d6683;color:var(--texto);font-size:1.3rem;line-height:1;padding:0;
-  display:flex;align-items:center;justify-content:center;cursor:pointer}
-.flechas button:hover{background:#2f5873}
-.flechas button:disabled{opacity:.35;cursor:default}
-.flechas button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.casilla-acierto{
+  box-shadow:inset 0 0 0 4px var(--verde);
+  background-image:linear-gradient(rgba(46,204,113,.55),rgba(46,204,113,.55))!important;
+  animation:pulsoVerde .5s ease;
+}
+.casilla-error{
+  box-shadow:inset 0 0 0 4px var(--rojo);
+  background-image:linear-gradient(rgba(231,76,60,.65),rgba(231,76,60,.65))!important;
+  animation:shake .35s ease;
+}
+@keyframes pulsoVerde{0%{transform:scale(.95)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
-button{background:var(--panel);color:var(--texto);border:1px solid #3d6683;border-radius:8px;
-  padding:10px 16px;font-size:1rem;cursor:pointer}
-button:hover{background:#2f5873}
-button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.pieza{position:relative; z-index:1}
+.w{color:#fff; text-shadow:0 0 2px #000,0 1px 3px #000}
+.b{color:#16202a; text-shadow:0 0 1px rgba(255,255,255,.45)}
+.coord{
+  position:absolute; font-size:calc(var(--lado) / 8 * .17);
+  color:rgba(20,40,55,.65); font-family:system-ui,sans-serif; z-index:0;
+}
+.coord.n{top:3px; left:4px}
+.coord.l{bottom:2px; right:4px}
 
-#jugadas{width:100%;background:var(--panel);border-radius:8px;padding:10px 14px;
-  min-height:52px;overflow-x:auto;white-space:nowrap;font-size:.95rem;line-height:1.7;
-  color:var(--suave);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-#jugadas b{color:var(--texto);font-weight:600}
-#aviso{width:100%;margin:0;font-size:.78rem;color:var(--suave);text-align:center}
-#apoyo{width:100%;margin:0;text-align:center;font-size:.9rem;color:var(--suave)}
-#apoyo a{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--acento);color:#1d3547;font-weight:700;text-decoration:none}
-#apoyo a:hover{filter:brightness(1.08)}
-#apoyo a:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+/* Fila estado y flechas */
+.fila-info{
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  gap:8px; background:var(--panel); padding:8px 10px; border-radius:8px; border:1px solid var(--borde);
+}
+#estado{flex:1; min-height:1.4em; font-size:.88rem; text-align:left; color:var(--texto)}
+.flechas{display:flex; gap:5px; flex:none}
+.flechas button{
+  width:36px; height:36px; border-radius:50%; background:var(--panel2);
+  border:1px solid var(--borde); color:var(--texto); font-size:1.2rem; line-height:1;
+  padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.flechas button:hover{background:#34516a}
+.flechas button:disabled{opacity:.35; cursor:default}
 
-/* --- Material capturado --- */
-.capturas{flex:1;display:flex;align-items:center;flex-wrap:nowrap;overflow:hidden;margin:0 10px;
-  font-size:1.05rem;line-height:1;min-width:0}
+/* --- Panel derecho --- */
+.panel-derecho{width:var(--ancho-der); flex:none; display:flex; flex-direction:column; gap:10px;}
+.tarjeta{
+  background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:10px 12px;
+}
+.tarjeta h3{
+  margin:0 0 8px; font-size:.85rem; color:var(--suave); text-transform:uppercase;
+  letter-spacing:.5px; font-weight:600;
+}
+
+/* Barra de evaluación */
+.eval-contenedor{display:flex; flex-direction:column; gap:6px}
+.eval-barra-h{
+  width:100%; height:22px; background:#101820; border-radius:6px; overflow:hidden;
+  display:flex; border:1px solid var(--borde); position:relative;
+}
+.eval-blanco{background:#eef3f6; height:100%; transition:width .35s ease; width:50%}
+.eval-negro{background:#1b2a36; height:100%; transition:width .35s ease; width:50%}
+.eval-labels{display:flex; justify-content:space-between; font-size:.85rem; font-weight:700;}
+.eval-labels .eb{color:#fff}
+.eval-labels .en{color:var(--suave)}
+.eval-score{text-align:center; font-size:.82rem; color:var(--acento); font-weight:700;}
+
+/* Lista de jugadas lateral */
+#listaJugadasLateral{
+  max-height:230px; overflow-y:auto; font-size:.86rem; line-height:1.55;
+  display:flex; flex-direction:column; gap:2px; padding-right:4px;
+}
+.jugada-fila{display:grid; grid-template-columns:28px 1fr 1fr; gap:4px; padding:2px 4px; border-radius:4px;}
+.jugada-fila:nth-child(odd){background:rgba(255,255,255,.03)}
+.jugada-num{color:var(--suave); font-size:.8rem}
+.jugada-mov{color:var(--texto); font-variant-numeric:tabular-nums}
+.jugada-coord{color:var(--suave); font-size:.75rem; margin-left:3px}
+
+/* Material capturado */
+.capturas{display:flex; align-items:center; flex-wrap:wrap; gap:1px; font-size:1rem; line-height:1; min-width:0;}
 .capturas .pz{margin-right:-3px}
-.capturas .w{color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
-.capturas .b{color:#0e1a24;text-shadow:0 0 2px #fff,0 0 1px #fff}
-.capturas .ventaja{margin-left:10px;font-size:.85rem;font-weight:700;color:var(--acento)}
+.capturas .w{color:#fff; text-shadow:0 0 2px #000,0 1px 2px #000}
+.capturas .b{color:#0e1a24; text-shadow:0 0 2px #fff,0 0 1px #fff}
+.capturas .ventaja{margin-left:6px; font-size:.82rem; font-weight:700; color:var(--acento)}
 
-/* --- Menú deslizable --- */
-.menu-fondo{position:fixed;inset:0;background:rgba(10,20,30,.6);z-index:20;
-  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
-.menu-fondo.abierto{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s,visibility 0s}
-.menu{position:absolute;top:0;left:0;height:100%;width:85vw;max-width:360px;
-  background:var(--panel);transform:translateX(-100%);transition:transform .25s ease;
-  overflow-y:auto;padding:16px 16px 28px;box-shadow:4px 0 20px rgba(0,0,0,.35)}
+/* Entrenamiento */
+#cajaEntrenamiento{background:linear-gradient(135deg,#20354a,#1a2836); border:1px solid var(--acento);}
+#entrenamientoMsg{font-size:.9rem; margin:4px 0 8px; color:var(--texto)}
+.entrenamiento-btns{display:flex; gap:6px; flex-wrap:wrap}
+.entrenamiento-btns button{
+  flex:1; padding:7px 10px; font-size:.84rem; border-radius:6px;
+  background:var(--panel2); border:1px solid var(--borde); color:var(--texto); cursor:pointer;
+}
+
+#apoyo{width:100%; margin:0; text-align:center; font-size:.85rem; color:var(--suave)}
+#apoyo a{
+  display:inline-block; margin-top:6px; padding:8px 14px; border-radius:8px;
+  background:var(--acento); color:#141d24; font-weight:700; text-decoration:none; font-size:.85rem;
+}
+
+/* --- Menú deslizable / Ajustes (segunda captura) --- */
+.menu-fondo{
+  position:fixed; inset:0; background:rgba(10,20,30,.65); z-index:40;
+  opacity:0; visibility:hidden; pointer-events:none; transition:opacity .25s,visibility 0s .25s;
+}
+.menu-fondo.abierto{opacity:1; visibility:visible; pointer-events:auto; transition:opacity .25s,visibility 0s}
+.menu{
+  position:absolute; top:0; left:0; height:100%; width:86vw; max-width:340px;
+  background:#101820; transform:translateX(-100%); transition:transform .25s ease;
+  overflow-y:auto; padding:14px 14px 28px; box-shadow:4px 0 20px rgba(0,0,0,.5);
+  border-right:1px solid var(--borde);
+}
 .menu-fondo.abierto .menu{transform:translateX(0)}
-.menu-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.menu-cab h2{margin:0;font-family:Georgia,serif;font-size:1.3rem}
-.menu-cab button{width:38px;height:38px;border-radius:8px;font-size:1.4rem;line-height:1;padding:0}
-.menu label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--suave);margin-bottom:12px}
-.menu select{width:100%;background:var(--fondo);color:var(--texto);border:1px solid #3d6683;
-  border-radius:8px;padding:10px;font-size:1rem}
-.menu select:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
-.menu .botones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
-.menu .botones button{width:100%;padding:10px 8px;font-size:.92rem}
-#descNivel{width:100%;margin:-6px 0 12px;font-size:.82rem;color:var(--suave);min-height:2.4em;line-height:1.4}
-#zonaAnalisis{min-height:8px}
-#ayuda{width:100%;background:var(--fondo);border-radius:8px;padding:10px 14px;
-  font-size:.85rem;line-height:1.6;color:var(--suave);margin-bottom:12px}
-#ayuda summary{cursor:pointer;color:var(--texto);font-weight:600}
-#ayuda p{margin:8px 0 0}
+.menu-cab{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+.menu-cab h2{margin:0; font-family:Georgia,serif; font-size:1.25rem}
+.menu-cab button{
+  width:36px; height:36px; border-radius:8px; font-size:1.3rem; padding:0;
+  background:var(--panel); color:var(--texto); border:1px solid var(--borde); cursor:pointer;
+}
+.menu-seccion{margin-bottom:12px; border-bottom:1px solid var(--borde); padding-bottom:10px}
+.menu-seccion h4{margin:0 0 8px; font-size:.8rem; color:var(--acento); text-transform:uppercase; letter-spacing:.4px;}
+.menu label{display:flex; flex-direction:column; gap:4px; font-size:.82rem; color:var(--suave); margin-bottom:10px}
+.menu select{
+  width:100%; background:var(--fondo); color:var(--texto); border:1px solid var(--borde);
+  border-radius:8px; padding:9px; font-size:.95rem;
+}
+#descNivel{font-size:.8rem; color:var(--suave); margin:-4px 0 10px; line-height:1.35}
 
-/* --- Ventanas centradas (coronación, fin y continuar) --- */
-#coronacion,#fin,#continuar{position:fixed;inset:0;background:rgba(10,20,30,.7);display:flex;align-items:center;
-  justify-content:center;z-index:30;padding:16px}
-#coronacion .caja,#fin .caja,#continuar .caja{background:var(--panel);border-radius:12px;padding:18px;text-align:center;max-width:360px;width:100%}
-#coronacion p,#fin p,#continuar p{margin:0 0 12px}
-#opcionesCorona{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-#opcionesCorona button{font-size:2.4rem;padding:6px 0;line-height:1.1;display:flex;flex-direction:column;
-  align-items:center;gap:2px}
-#opcionesCorona button small{font-size:.7rem;color:var(--suave)}
+/* --- Modales --- */
+#coronacion,#fin,#continuar{
+  position:fixed; inset:0; background:rgba(10,20,30,.75); display:flex;
+  align-items:center; justify-content:center; z-index:60; padding:16px;
+}
+#coronacion .caja,#fin .caja,#continuar .caja{
+  background:var(--panel); border:1px solid var(--borde); border-radius:12px;
+  padding:18px; text-align:center; max-width:360px; width:100%;
+}
+#opcionesCorona{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px}
+#opcionesCorona button{
+  font-size:2.2rem; padding:6px 0; line-height:1.1; display:flex; flex-direction:column;
+  align-items:center; gap:2px; background:var(--panel2); border:1px solid var(--borde);
+  border-radius:8px; color:var(--texto); cursor:pointer;
+}
+#opcionesCorona button small{font-size:.7rem; color:var(--suave)}
+.botones{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0}
+.botones button{
+  background:var(--panel2); color:var(--texto); border:1px solid var(--borde);
+  border-radius:8px; padding:9px 10px; font-size:.9rem; cursor:pointer;
+}
+.botones button:hover{background:#34516a}
 
-/* --- Paneles que suben desde abajo (guía y estadísticas) --- */
-.fondo{position:fixed;inset:0;background:rgba(10,20,30,.7);z-index:25;display:flex;align-items:flex-end;
-  justify-content:center;opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .2s,visibility 0s .2s}
-.fondo.abierta{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s,visibility 0s}
-.hoja{background:var(--panel);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 18px 24px;
-  max-height:85vh;overflow-y:auto;transform:translateY(100%);transition:transform .25s}
+/* Hojas inferiores */
+.fondo{
+  position:fixed; inset:0; background:rgba(10,20,30,.75); z-index:55; display:flex;
+  align-items:flex-end; justify-content:center; opacity:0; visibility:hidden;
+  pointer-events:none; transition:opacity .2s,visibility 0s .2s;
+}
+.fondo.abierta{opacity:1; visibility:visible; pointer-events:auto; transition:opacity .2s,visibility 0s}
+.hoja{
+  background:var(--panel); width:100%; max-width:560px; border-radius:16px 16px 0 0;
+  padding:18px 18px 24px; max-height:85vh; overflow-y:auto;
+  transform:translateY(100%); transition:transform .25s; border:1px solid var(--borde);
+}
 .fondo.abierta .hoja{transform:translateY(0)}
-.hoja h2{margin:0 0 10px;font-family:Georgia,serif;font-size:1.3rem}
-.hoja p,.hoja li{font-size:.95rem;line-height:1.5}
-.hoja ul{margin:8px 0;padding-left:20px}
-.hoja .nota{color:var(--suave);font-size:.85rem;margin:0 0 12px}
-.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.dato{background:var(--fondo);border-radius:8px;padding:10px 6px;text-align:center}
-.dato b{display:block;font-size:1.4rem;color:var(--acento)}
-.dato span{font-size:.78rem;color:var(--suave)}
-.tabla-niveles{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:.9rem}
-.tabla-niveles th,.tabla-niveles td{padding:6px 4px;text-align:center;border-bottom:1px solid #3d6683}
+.hoja h2{margin:0 0 10px; font-family:Georgia,serif; font-size:1.3rem}
+.hoja p,.hoja li{font-size:.92rem; line-height:1.5}
+.hoja .nota{color:var(--suave); font-size:.84rem}
+.datos{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px}
+.dato{background:var(--fondo); border-radius:8px; padding:10px 6px; text-align:center}
+.dato b{display:block; font-size:1.35rem; color:var(--acento)}
+.dato span{font-size:.76rem; color:var(--suave)}
+.tabla-niveles{width:100%; border-collapse:collapse; margin-bottom:14px; font-size:.88rem}
+.tabla-niveles th,.tabla-niveles td{padding:6px 4px; text-align:center; border-bottom:1px solid var(--borde)}
 .tabla-niveles th:first-child,.tabla-niveles td:first-child{text-align:left}
-@media (prefers-reduced-motion:reduce){.fondo,.hoja,.menu,.menu-fondo{transition:none}}
+
+/* --- Responsive móvil / tablet --- */
+@media (max-width: 960px){
+  .sidebar{display:none}
+  .topbar{display:flex}
+  .contenedor-principal{flex-direction:column; align-items:center; padding:10px 8px 24px; gap:10px;}
+  .columna-juego{width:min(96vw, 520px); --lado:min(96vw, 520px)}
+  .panel-derecho{width:min(96vw, 520px)}
+  #listaJugadasLateral{max-height:140px}
+}
 </style>
 </head>
 <body>
 
-<header class="barra">
-  <button id="btnMenu" class="btn-menu" aria-label="Abrir menú" aria-controls="menu">&#9776;</button>
-  <h1>ScorpioQueen</h1>
-  <span class="btn-menu-espacio" aria-hidden="true"></span>
+<!-- Barra superior móvil -->
+<header class="topbar">
+  <button id="btnMenuMovil" class="icon-btn" aria-label="Abrir menú">&#9776;</button>
+  <div class="logo"><span class="ic">&#9822;</span> Scorpio<span>Queen</span></div>
+  <div class="topbar-btns">
+    <button id="btnColorRapido" class="icon-btn" title="Color aleatorio">&#127922;</button>
+    <button id="btnNuevaRapida" class="icon-btn" title="Nueva partida">&#8635;</button>
+  </div>
 </header>
 
-<main class="columna">
-  <div class="reloj" id="relojNegras">
-    <span class="nombre" id="nombreNegras">Negras</span>
-    <span class="capturas" id="capturasNegras"></span>
-    <span class="tiempo" id="tiempoNegras">05:00</span>
-  </div>
+<div class="app-layout">
+  <!-- Sidebar izquierda (PC) -->
+  <aside class="sidebar" aria-label="Acciones principales">
+    <div class="logo"><span class="ic">&#9822;</span> Scorpio<span>Queen</span></div>
 
-  <div class="tablero-wrap">
-    <div id="tablero" aria-label="Tablero de ajedrez"></div>
-  </div>
+    <div class="sidebar-titulo">Acciones</div>
 
-  <div class="reloj" id="relojBlancas">
-    <span class="nombre" id="nombreBlancas">Blancas</span>
-    <span class="capturas" id="capturasBlancas"></span>
-    <span class="tiempo" id="tiempoBlancas">05:00</span>
-  </div>
+    <button id="btnNuevaSidebar" class="btn-side destacado">&#8635; Nueva partida</button>
+    <button id="btnColorSidebar" class="btn-side">&#127922; Color aleatorio</button>
+    <button id="btnSonidoSidebar" class="btn-side">&#128264; Silenciar</button>
+    <button id="btnStatsSidebar" class="btn-side">&#128202; Estadísticas</button>
+    <button id="btnTablasSidebar" class="btn-side peligro">&#129309; Tablas (empate)</button>
+    <button id="btnAbrirAjustes" class="btn-side">&#9881; Ajustes</button>
 
-  <div class="fila-info">
-    <div id="estado"></div>
-    <div class="flechas" role="group" aria-label="Recorrer las jugadas">
-      <button id="flechaAnt" aria-label="Jugada anterior" title="Jugada anterior">&lsaquo;</button>
-      <button id="flechaSig" aria-label="Jugada siguiente" title="Jugada siguiente">&rsaquo;</button>
-      <button id="flechaFin" aria-label="Volver a la jugada actual" title="Volver a la jugada actual">&raquo;</button>
+    <div class="sidebar-pie">
+      <a href="https://cafecito.app/scorpioqueen1" target="_blank" rel="noopener noreferrer">Invitame un cafecito</a>
     </div>
+  </aside>
+
+  <!-- Contenido principal -->
+  <div class="contenedor-principal">
+    <main class="columna-juego">
+      <div class="reloj" id="relojNegras">
+        <span class="nombre" id="nombreNegras">Negras</span>
+        <span class="capturas" id="capturasNegras"></span>
+        <span class="tiempo" id="tiempoNegras">05:00</span>
+      </div>
+
+      <div class="tablero-wrap">
+        <div id="tablero" aria-label="Tablero de ajedrez"></div>
+      </div>
+
+      <div class="reloj" id="relojBlancas">
+        <span class="nombre" id="nombreBlancas">Blancas</span>
+        <span class="capturas" id="capturasBlancas"></span>
+        <span class="tiempo" id="tiempoBlancas">05:00</span>
+      </div>
+
+      <div class="fila-info">
+        <div id="estado">Cargando…</div>
+        <div class="flechas" role="group" aria-label="Recorrer las jugadas">
+          <button id="flechaAnt" aria-label="Jugada anterior" title="Jugada anterior">&lsaquo;</button>
+          <button id="flechaSig" aria-label="Jugada siguiente" title="Jugada siguiente">&rsaquo;</button>
+          <button id="flechaFin" aria-label="Volver a la jugada actual" title="Volver a la jugada actual">&raquo;</button>
+        </div>
+      </div>
+
+      <p id="aviso" style="margin:0;font-size:.76rem;color:var(--suave);text-align:center;">
+        Las partidas terminadas se guardan de forma anónima (solo jugadas y resultado) para mejorar el bot.
+      </p>
+    </main>
+
+    <!-- Panel derecho -->
+    <aside class="panel-derecho">
+      <div class="tarjeta" id="cajaEntrenamiento" style="display:none;">
+        <h3>Modo entrenamiento</h3>
+        <div id="entrenamientoTitulo" style="font-weight:700;font-size:.95rem;margin-bottom:4px;"></div>
+        <div id="entrenamientoMsg">Elegí la jugada correcta. Verde = bien, Rojo = mal.</div>
+        <div class="entrenamiento-btns">
+          <button id="btnPuzzleAnterior">&larr; Anterior</button>
+          <button id="btnPuzzleSiguiente">Siguiente &rarr;</button>
+          <button id="btnSalirEntrenamiento">Salir</button>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Evaluación de la posición</h3>
+        <div class="eval-contenedor">
+          <div class="eval-labels">
+            <span class="eb" id="pctBlancas">50%</span>
+            <span class="en" id="pctNegras">50%</span>
+          </div>
+          <div class="eval-barra-h" aria-label="Porcentaje de ventaja">
+            <div class="eval-blanco" id="evalBarraBlanca" style="width:50%"></div>
+            <div class="eval-negro" id="evalBarraNegra" style="width:50%"></div>
+          </div>
+          <div class="eval-score" id="evalScore">0.00</div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Movimientos</h3>
+        <div id="listaJugadasLateral">
+          <span style="color:var(--suave);font-size:.85rem;">Las jugadas van a aparecer acá (ej: e2-e4).</span>
+        </div>
+      </div>
+
+      <div class="tarjeta" style="text-align:center;">
+        <p id="apoyo" style="margin:0;">
+          ¿Te gusta ScorpioQueen? Ayudame a mantenerla gratis.<br>
+          <a href="https://cafecito.app/scorpioqueen1" target="_blank" rel="noopener noreferrer">Invitame un cafecito</a>
+        </p>
+      </div>
+    </aside>
   </div>
+</div>
 
-  <div id="jugadas"></div>
-  <p id="aviso">Las partidas terminadas se guardan de forma anónima (solo las jugadas y el resultado) para mejorar el bot.</p>
-  <p id="apoyo">¿Te gusta ScorpioQueen? Ayudame a mantenerla gratis.<br><a href="https://cafecito.app/scorpioqueen1" target="_blank" rel="noopener noreferrer">Invitame un cafecito</a></p>
-</main>
-
+<!-- Menú deslizable / Ajustes (segunda captura) -->
 <div id="menuFondo" class="menu-fondo" aria-hidden="true">
-  <aside id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Menú">
+  <aside id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Ajustes">
     <div class="menu-cab">
-      <h2>Menú</h2>
+      <h2>Ajustes</h2>
       <button id="cerrarMenu" aria-label="Cerrar menú">&times;</button>
     </div>
 
-    <label>Modo
-      <select id="modo">
-        <option value="bot" selected>Contra la compu</option>
-        <option value="dos">2 jugadores</option>
-      </select>
-    </label>
-    <label class="solo-bot">Nivel
-      <select id="nivel">
-        <option value="1" selected>Fácil</option>
-        <option value="2">Intermedio</option>
-        <option value="3">Difícil</option>
-      </select>
-    </label>
-    <p id="descNivel" class="solo-bot"></p>
-    <label class="solo-bot">Jugás con
-      <select id="color">
-        <option value="w" selected>Blancas</option>
-        <option value="b">Negras</option>
-        <option value="r">Aleatorio</option>
-      </select>
-    </label>
-    <label>Tiempo
-      <select id="tiempo">
-        <option value="1">1 minuto</option>
-        <option value="3">3 minutos</option>
-        <option value="5" selected>5 minutos</option>
-        <option value="10">10 minutos</option>
-      </select>
-    </label>
-
-    <div class="botones">
-      <button id="nueva">Nueva partida</button>
-      <button id="deshacer">Deshacer</button>
-      <button id="girar">Girar tablero</button>
-      <button id="sonido">Silenciar</button>
-      <button id="btnStats">Estadísticas</button>
-      <button id="btnGuia">Guía para principiantes</button>
+    <div class="menu-seccion">
+      <h4>Partida</h4>
+      <label>Modo
+        <select id="modo">
+          <option value="bot" selected>Contra la compu</option>
+          <option value="dos">2 jugadores</option>
+          <option value="entrenamiento">Entrenamiento (acertijos)</option>
+        </select>
+      </label>
+      <label class="solo-bot">Nivel
+        <select id="nivel">
+          <option value="1" selected>Fácil</option>
+          <option value="2">Intermedio</option>
+          <option value="3">Difícil</option>
+        </select>
+      </label>
+      <p id="descNivel" class="solo-bot"></p>
+      <label class="solo-bot">Jugás con
+        <select id="color">
+          <option value="w" selected>Blancas</option>
+          <option value="b">Negras</option>
+          <option value="r">Aleatorio</option>
+        </select>
+      </label>
+      <label>Tiempo
+        <select id="tiempo">
+          <option value="1">1 minuto</option>
+          <option value="3">3 minutos</option>
+          <option value="5" selected>5 minutos</option>
+          <option value="10">10 minutos</option>
+        </select>
+      </label>
     </div>
 
-    <details id="ayuda">
-      <summary>Cómo se juega y detalles</summary>
-      <p>Tocá una pieza y después la casilla de destino. Los puntitos marcan las jugadas legales; el círculo marca una captura. Si tu peón llega al final, elegís la pieza para coronar.</p>
-      <p><b>Flechas:</b> las flechas de abajo del tablero te dejan recorrer las jugadas ya hechas sin cambiar la partida. La flecha doble vuelve a la jugada actual.</p>
-      <p><b>Reloj:</b> empieza a correr cuando cada jugador hizo su primera jugada. En el modo contra la compu, el reloj de la compu también corre mientras piensa. Si querés más margen, elegí 10 minutos.</p>
-      <p><b>Deshacer</b> no devuelve tiempo al reloj. <b>Nueva partida</b> reinicia todo con el tiempo elegido arriba.</p>
-      <p>El sonido se activa con el primer clic. Podés silenciarlo con el botón.</p>
-    </details>
-
-    <div id="zonaAnalisis"></div>
+    <!-- Solo Estadísticas, Guía y Deshacer como pediste -->
+    <div class="menu-seccion">
+      <h4>Acciones</h4>
+      <div class="botones" style="grid-template-columns:1fr 1fr;">
+        <button id="btnStats">Estadísticas</button>
+        <button id="btnGuia">Guía</button>
+        <button id="deshacer">Deshacer</button>
+      </div>
+    </div>
   </aside>
 </div>
 
+<!-- Modales -->
 <div id="coronacion" class="oculto" role="dialog" aria-label="Elegí la pieza para coronar">
   <div class="caja">
     <p>Tu peón llegó al final. Elegí la pieza:</p>
@@ -291,9 +507,9 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
       <li><b>Dama:</b> como la torre y el alfil juntos.</li>
       <li><b>Rey:</b> una casilla en cualquier dirección.</li>
     </ul>
-    <p><b>Jugadas especiales:</b> el <b>enroque</b> (el rey y una torre se mueven juntos, si no se movieron antes y el camino está libre), la <b>captura al paso</b> (un peón captura a otro que acaba de avanzar dos casillas a su lado) y la <b>coronación</b> (un peón que llega al final se convierte en otra pieza).</p>
-    <p><b>Cómo jugar acá:</b> tocá una pieza tuya y los puntitos te muestran a dónde puede ir. Después tocá la casilla de destino. Si te hacen jaque, tenés que defender a tu rey.</p>
-    <p><b>Consejo:</b> para empezar, elegí el bot "Fácil".</p>
+    <p><b>Jugadas especiales:</b> el <b>enroque</b>, la <b>captura al paso</b> y la <b>coronación</b>.</p>
+    <p><b>Tablas (empate):</b> ocurre por rey ahogado, repetición triple, material insuficiente, 50 jugadas o acuerdo entre jugadores.</p>
+    <p><b>Consejo:</b> para empezar, elegí el bot "Fácil" o probá el modo Entrenamiento.</p>
     <div class="botones"><button id="cerrarGuia">Entendido</button></div>
   </div>
 </div>
@@ -311,972 +527,1238 @@ button:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
   </div>
 </div>
 
-<script src="libs/chess.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js';document.head.appendChild(s);"></script>
 <script>
-// Arranca recién cuando terminó de cargar chess.js (local o del respaldo en internet).
-window.addEventListener("load", function(){
-const juego = new Chess();
-let origen = null;
-let girado = false;
-let vistaJugada = null; // null = se ve la jugada actual; si no, índice de la jugada que se está mirando
-let juegoVista = null;  // partida temporal para mostrar una jugada anterior
-const PIEZAS = {k:"\u265A", q:"\u265B", r:"\u265C", b:"\u265D", n:"\u265E", p:"\u265F"};
-const NOMBRES_PIEZA = {k:"rey", q:"dama", r:"torre", b:"alfil", n:"caballo", p:"peón"};
-const tablero = document.getElementById("tablero");
-let coronando = null; // jugada de coronación pendiente: {from, to}
-
-// --- Opciones de la partida ---
-let modo = "bot";        // "bot" = contra la compu, "dos" = 2 jugadores
-let colorHumano = "w";   // color con el que juega la persona contra la compu
-let nivel = "1";
-
-// Tres bots. Todos usan Stockfish; lo que cambia es cuánto se equivocan a propósito.
-// - "multipv": cuántas jugadas candidatas pide al motor (la mejor y las siguientes).
-// - "errores": probabilidad de elegir a propósito la 2.ª, 3.ª, 4.ª o 5.ª opción en vez de la mejor.
-// - "perdidaMax": cuánto puede empeorar la posición esa jugada elegida (en centipeones: 100 = un peón).
-// - "azar": probabilidad de una jugada cualquiera (un descuido total).
-// - El Intermedio se equivoca solo una parte (FACTOR_INTERMEDIO) de lo que se equivoca el Fácil.
-// - El Difícil no se equivoca: juega con el motor completo.
-// Los niveles se van a ajustar con partidas reales (ver tabla 'partidas' en Supabase).
-const ERRORES_FACIL = 0.40;
-const AZAR_FACIL = 0.05;
-const FACTOR_INTERMEDIO = 0.35; // entre 0,30 y 0,40: "30 a 40% de los errores del Fácil"
-const NIVELES = {
-  "1": {nombre: "Fácil", skill: 20, ms: 300, multipv: 5, errores: ERRORES_FACIL, perdidaMax: 400, azar: AZAR_FACIL,
-        desc: "Juega bien pero se equivoca seguido a propósito: a veces elige una jugada peor y regala piezas. Ideal para empezar."},
-  "2": {nombre: "Intermedio", skill: 20, ms: 700, multipv: 4, errores: ERRORES_FACIL * FACTOR_INTERMEDIO, perdidaMax: 400, azar: AZAR_FACIL * FACTOR_INTERMEDIO,
-        desc: "Comete los mismos errores que el Fácil, pero unas tres veces menos. Hay que jugar con atención."},
-  "3": {nombre: "Difícil", skill: 20, ms: 1500, multipv: 1, errores: 0, perdidaMax: 0, azar: 0,
-        desc: "Juega con el motor completo, sin errores a propósito. Muy difícil de ganar."}
-};
-
-// --- Sonidos (Web Audio, generados por código: no hay archivos de audio) ---
-let audioCtx = null;
-let silenciado = false;
-let jugadasSonadas = 0; // cuántas jugadas ya sonaron, para no repetir sonidos
-
-function iniciarAudio(){
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === "suspended") audioCtx.resume();
-  } catch(e){
-    audioCtx = null;
-  }
-}
-
-function tono(frecuencia, tipo, duracion, volumen, retraso){
-  if(silenciado || !audioCtx) return;
-  const t0 = audioCtx.currentTime + (retraso || 0);
-  const osc = audioCtx.createOscillator();
-  const gan = audioCtx.createGain();
-  osc.type = tipo;
-  osc.frequency.setValueAtTime(frecuencia, t0);
-  gan.gain.setValueAtTime(volumen, t0);
-  gan.gain.exponentialRampToValueAtTime(0.001, t0 + duracion);
-  osc.connect(gan);
-  gan.connect(audioCtx.destination);
-  osc.start(t0);
-  osc.stop(t0 + duracion);
-}
-
-function sonar(tipo){
-  if(tipo === "mover"){
-    tono(420, "sine", 0.09, 0.25);
-  } else if(tipo === "captura"){
-    tono(220, "square", 0.12, 0.2);
-    tono(160, "square", 0.12, 0.2, 0.05);
-  } else if(tipo === "jaque"){
-    tono(820, "sawtooth", 0.14, 0.15);
-    tono(620, "sawtooth", 0.14, 0.15, 0.1);
-  } else if(tipo === "fin"){
-    tono(500, "triangle", 0.35, 0.3);
-    tono(380, "triangle", 0.35, 0.3, 0.2);
-    tono(250, "triangle", 0.5, 0.3, 0.4);
-  }
-}
-
-// Suena la última jugada, solo cuando es una jugada nueva (no al deshacer ni al empezar).
-function sonarUltimaJugada(){
-  const hist = juego.history({verbose:true});
-  if(hist.length > jugadasSonadas && !juego.game_over()){
-    const u = hist[hist.length - 1];
-    if(u.san.indexOf("+") >= 0) sonar("jaque");
-    else if(u.flags.indexOf("c") >= 0 || u.flags.indexOf("e") >= 0) sonar("captura");
-    else sonar("mover");
-  }
-  jugadasSonadas = hist.length;
-}
-
-// El navegador solo deja sonar después de que la persona toca algo.
-document.addEventListener("click", iniciarAudio, {capture: true, once: true});
-
-document.getElementById("sonido").onclick = function(){
-  silenciado = !silenciado;
-  this.textContent = silenciado ? "Activar sonido" : "Silenciar";
-};
-
-// --- Reloj ---
-let TIEMPO_INICIAL = 5 * 60 * 1000; // tiempo por jugador en milisegundos (se cambia con el selector)
-let tiempoBlancas = TIEMPO_INICIAL;
-let tiempoNegras = TIEMPO_INICIAL;
-let intervaloReloj = null;
-let ultimoTick = null;
-let tiempoAgotado = null; // "w" o "b" cuando se acaba el tiempo
-
-function formatearTiempo(ms){
-  if(ms < 0) ms = 0;
-  const totalSeg = Math.floor(ms / 1000);
-  const min = Math.floor(totalSeg / 60);
-  const seg = totalSeg % 60;
-  return String(min).padStart(2, "0") + ":" + String(seg).padStart(2, "0");
-}
-
-function actualizarRelojes(){
-  document.getElementById("tiempoBlancas").textContent = formatearTiempo(tiempoBlancas);
-  document.getElementById("tiempoNegras").textContent = formatearTiempo(tiempoNegras);
-  const turno = juego.turn();
-  document.getElementById("relojBlancas").classList.toggle("activo", turno === "w" && !juego.game_over() && !tiempoAgotado);
-  document.getElementById("relojNegras").classList.toggle("activo", turno === "b" && !juego.game_over() && !tiempoAgotado);
-}
-
-function detenerReloj(){
-  if(intervaloReloj){
-    clearInterval(intervaloReloj);
-    intervaloReloj = null;
-  }
-  ultimoTick = null;
-}
-
-function iniciarReloj(){
-  detenerReloj();
-  if(juego.game_over() || tiempoAgotado) return;
-  if(juego.history().length < 2) return; // el reloj arranca cuando cada jugador hizo su primera jugada
-  ultimoTick = Date.now();
-  intervaloReloj = setInterval(function(){
-    const ahora = Date.now();
-    const delta = ahora - ultimoTick;
-    ultimoTick = ahora;
-    if(juego.game_over() || tiempoAgotado) return;
-    if(juego.turn() === "w"){
-      tiempoBlancas -= delta;
-      if(tiempoBlancas <= 0){
-        tiempoBlancas = 0;
-        tiempoAgotado = "w";
-        detenerReloj();
-        actualizar();
-        return;
-      }
+// Cargador robusto de chess.js: intenta local y si no, CDN, y recién arranca cuando existe window.Chess
+(function(){
+  function iniciarCuandoListo(){
+    if(document.readyState === "loading"){
+      document.addEventListener("DOMContentLoaded", iniciarApp);
     } else {
-      tiempoNegras -= delta;
-      if(tiempoNegras <= 0){
-        tiempoNegras = 0;
-        tiempoAgotado = "b";
-        detenerReloj();
-        actualizar();
+      iniciarApp();
+    }
+  }
+  function cargarScript(url, ok, fail){
+    var s = document.createElement("script");
+    s.src = url;
+    s.onload = ok;
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }
+  function iniciarApp(){
+    if(window.__scorpioIniciada) return;
+    window.__scorpioIniciada = true;
+
+    const juego = new Chess();
+    let origen = null;
+    let girado = false;
+    let vistaJugada = null;
+    let juegoVista = null;
+    const PIEZAS = {k:"\u265A", q:"\u265B", r:"\u265C", b:"\u265D", n:"\u265E", p:"\u265F"};
+    const NOMBRES_PIEZA = {k:"rey", q:"dama", r:"torre", b:"alfil", n:"caballo", p:"peón"};
+    const tablero = document.getElementById("tablero");
+    let coronando = null;
+
+    let modo = "bot";
+    let colorHumano = "w";
+    let nivel = "1";
+    let empateAcordado = false;
+
+    const NIVELES = {
+      "1": {
+        nombre: "Fácil", skill: 1, ms: 120, depth: 1, multipv: 8,
+        errores: 0.80, perdidaMax: 1000, azar: 0.25,
+        desc: "Muy permisivo: se equivoca muchísimo a propósito y a veces regala piezas. Ideal para principiantes."
+      },
+      "2": {
+        nombre: "Intermedio", skill: 6, ms: 350, depth: 4, multipv: 5,
+        errores: 0.42, perdidaMax: 500, azar: 0.08,
+        desc: "Comete errores moderados. Hay que prestar atención para ganarle."
+      },
+      "3": {
+        nombre: "Difícil", skill: 16, ms: 700, depth: 0, multipv: 1,
+        errores: 0, perdidaMax: 0, azar: 0,
+        desc: "Juega con el motor completo y rápido, sin errores a propósito."
+      }
+    };
+
+    const PUZZLES = [
+      {
+        titulo: "Mate del pasillo (Mate en 1)",
+        desc: "Las negras tienen el rey encerrado. ¿Qué jugada da jaque mate?",
+        fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+        color: "w",
+        solucion: ["a1a8"]
+      },
+      {
+        titulo: "Dama al ataque (Mate en 1)",
+        desc: "Llevá la dama a la última fila para dar mate.",
+        fen: "7k/6pp/8/8/8/8/6PP/5QK1 w - - 0 1",
+        color: "w",
+        solucion: ["f1f8"]
+      },
+      {
+        titulo: "Mate de la coz (Mate en 1)",
+        desc: "El caballo da el golpe final. El rey negro está ahogado por sus propias piezas.",
+        fen: "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
+        color: "w",
+        solucion: ["g5f7"]
+      },
+      {
+        titulo: "Mate del pastor (Mate en 1)",
+        desc: "La dama y el alfil apuntan a f7. ¿Te animás?",
+        fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+        color: "w",
+        solucion: ["h5f7"]
+      },
+      {
+        titulo: "Tenedor ganador",
+        desc: "El caballo puede atacar al rey y a la torre al mismo tiempo. Encontrá la casilla.",
+        fen: "r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/R3K2R w KQkq - 0 1",
+        color: "w",
+        solucion: ["d5c7"]
+      },
+      {
+        titulo: "Coronación decisiva",
+        desc: "El peón está a un paso de coronar. ¿Qué pieza elegís?",
+        fen: "8/P7/8/8/8/8/7k/6K1 w - - 0 1",
+        color: "w",
+        solucion: ["a7a8q"]
+      },
+      {
+        titulo: "Captura de dama (Táctica)",
+        desc: "El rey negro está expuesto en el centro. Capturá la dama negra con jaque.",
+        fen: "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3",
+        color: "w",
+        solucion: ["g2g4"]
+      }
+    ];
+
+    let puzzleActual = 0;
+    let pasoPuzzle = 0;
+    let bloqueoEntrenamiento = false;
+    let resaltadoAcierto = null;
+    let resaltadoError = null;
+    let timeoutResaltado = null;
+
+    // Audio
+    let audioCtx = null;
+    let silenciado = false;
+    let jugadasSonadas = 0;
+
+    function iniciarAudio(){
+      try{
+        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx.state === "suspended") audioCtx.resume();
+      } catch(e){ audioCtx = null; }
+    }
+
+    function tono(frecuencia, tipo, duracion, volumen, retraso){
+      if(silenciado || !audioCtx) return;
+      const t0 = audioCtx.currentTime + (retraso || 0);
+      const osc = audioCtx.createOscillator();
+      const gan = audioCtx.createGain();
+      osc.type = tipo;
+      osc.frequency.setValueAtTime(frecuencia, t0);
+      gan.gain.setValueAtTime(volumen, t0);
+      gan.gain.exponentialRampToValueAtTime(0.001, t0 + duracion);
+      osc.connect(gan);
+      gan.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duracion);
+    }
+
+    function sonar(tipo){
+      if(tipo === "mover") tono(420, "sine", 0.09, 0.25);
+      else if(tipo === "captura"){ tono(220, "square", 0.12, 0.2); tono(160, "square", 0.12, 0.2, 0.05); }
+      else if(tipo === "jaque"){ tono(820, "sawtooth", 0.14, 0.15); tono(620, "sawtooth", 0.14, 0.15, 0.1); }
+      else if(tipo === "fin"){ tono(500, "triangle", 0.35, 0.3); tono(380, "triangle", 0.35, 0.3, 0.2); tono(250, "triangle", 0.5, 0.3, 0.4); }
+      else if(tipo === "acierto"){ tono(660, "sine", 0.12, 0.28); tono(880, "sine", 0.18, 0.28, 0.1); }
+      else if(tipo === "error"){ tono(190, "sawtooth", 0.2, 0.25); tono(140, "sawtooth", 0.25, 0.25, 0.12); }
+    }
+
+    function sonarUltimaJugada(){
+      const hist = juego.history({verbose:true});
+      if(hist.length > jugadasSonadas && !juego.game_over()){
+        const u = hist[hist.length - 1];
+        if(u.san.indexOf("+") >= 0) sonar("jaque");
+        else if(u.flags.indexOf("c") >= 0 || u.flags.indexOf("e") >= 0) sonar("captura");
+        else sonar("mover");
+      }
+      jugadasSonadas = hist.length;
+    }
+    document.addEventListener("click", iniciarAudio, {capture: true, once: true});
+
+    // Reloj
+    let TIEMPO_INICIAL = 5 * 60 * 1000;
+    let tiempoBlancas = TIEMPO_INICIAL;
+    let tiempoNegras = TIEMPO_INICIAL;
+    let intervaloReloj = null;
+    let ultimoTick = null;
+    let tiempoAgotado = null;
+
+    function formatearTiempo(ms){
+      if(ms < 0) ms = 0;
+      const totalSeg = Math.floor(ms / 1000);
+      const min = Math.floor(totalSeg / 60);
+      const seg = totalSeg % 60;
+      return String(min).padStart(2, "0") + ":" + String(seg).padStart(2, "0");
+    }
+
+    function actualizarRelojes(){
+      document.getElementById("tiempoBlancas").textContent = formatearTiempo(tiempoBlancas);
+      document.getElementById("tiempoNegras").textContent = formatearTiempo(tiempoNegras);
+      const turno = juego.turn();
+      document.getElementById("relojBlancas").classList.toggle("activo", turno === "w" && !juego.game_over() && !tiempoAgotado && !empateAcordado && modo !== "entrenamiento");
+      document.getElementById("relojNegras").classList.toggle("activo", turno === "b" && !juego.game_over() && !tiempoAgotado && !empateAcordado && modo !== "entrenamiento");
+    }
+
+    function detenerReloj(){
+      if(intervaloReloj){ clearInterval(intervaloReloj); intervaloReloj = null; }
+      ultimoTick = null;
+    }
+
+    function iniciarReloj(){
+      detenerReloj();
+      if(modo === "entrenamiento") return;
+      if(juego.game_over() || tiempoAgotado || empateAcordado) return;
+      if(juego.history().length < 2) return;
+      ultimoTick = Date.now();
+      intervaloReloj = setInterval(function(){
+        const ahora = Date.now();
+        const delta = ahora - ultimoTick;
+        ultimoTick = ahora;
+        if(juego.game_over() || tiempoAgotado || empateAcordado) return;
+        if(juego.turn() === "w"){
+          tiempoBlancas -= delta;
+          if(tiempoBlancas <= 0){ tiempoBlancas = 0; tiempoAgotado = "w"; detenerReloj(); actualizar(); return; }
+        } else {
+          tiempoNegras -= delta;
+          if(tiempoNegras <= 0){ tiempoNegras = 0; tiempoAgotado = "b"; detenerReloj(); actualizar(); return; }
+        }
+        actualizarRelojes();
+      }, 100);
+    }
+
+    function reiniciarRelojes(){
+      detenerReloj();
+      tiempoBlancas = TIEMPO_INICIAL;
+      tiempoNegras = TIEMPO_INICIAL;
+      tiempoAgotado = null;
+      empateAcordado = false;
+      actualizarRelojes();
+    }
+
+    // Evaluación
+    let evalCp = 0;
+
+    function actualizarBarraEvaluacion(cpBlancas){
+      if(typeof cpBlancas === "number" && !isNaN(cpBlancas)) evalCp = cpBlancas;
+      let probBlancas = 1 / (1 + Math.exp(-evalCp / 350));
+      if(probBlancas < 0.03) probBlancas = 0.03;
+      if(probBlancas > 0.97) probBlancas = 0.97;
+      const pctB = Math.round(probBlancas * 100);
+      const pctN = 100 - pctB;
+      document.getElementById("evalBarraBlanca").style.width = pctB + "%";
+      document.getElementById("evalBarraNegra").style.width = pctN + "%";
+      document.getElementById("pctBlancas").textContent = pctB + "%";
+      document.getElementById("pctNegras").textContent = pctN + "%";
+      const ventaja = (evalCp / 100).toFixed(2);
+      document.getElementById("evalScore").textContent = (evalCp > 0 ? "+" : "") + ventaja;
+    }
+
+    function evaluarHeuristico(){
+      if(empateAcordado || juego.in_draw()){ actualizarBarraEvaluacion(0); return; }
+      if(modo === "entrenamiento") return;
+      const tab = juego.board();
+      const val = {p:1, n:3, b:3.1, r:5, q:9};
+      let suma = 0;
+      for(let f=0; f<8; f++){
+        for(let c=0; c<8; c++){
+          const p = tab[f][c];
+          if(p && p.type !== "k") suma += (p.color === "w" ? 1 : -1) * val[p.type];
+        }
+      }
+      suma += (juego.moves().length * 0.02) * (juego.turn() === "w" ? 1 : -1);
+      actualizarBarraEvaluacion(suma * 100);
+    }
+
+    // Motor Stockfish
+    const URL_MOTOR_LOCAL = "libs/stockfish.asm.js";
+    const URL_MOTOR_CDN = "https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js";
+    let motor = null;
+    let motorListo = false;
+    let motorError = false;
+    let buscando = false;
+    let cancelar = false;
+    let temporizadorAzar = null;
+
+    function turnoDelBot(){
+      return modo === "bot" && juego.turn() !== colorHumano && !juego.game_over() && !tiempoAgotado && !empateAcordado;
+    }
+
+    function iniciarMotor(){
+      if(motor || motorError) return;
+      motor = "cargando";
+      fetch(URL_MOTOR_LOCAL)
+        .then(function(r){ if(!r.ok) throw new Error("local"); return r.text(); })
+        .catch(function(){ return fetch(URL_MOTOR_CDN).then(function(r){ if(!r.ok) throw new Error("cdn"); return r.text(); }); })
+        .then(function(codigo){
+          const blob = new Blob([codigo], {type: "text/javascript"});
+          const w = new Worker(URL.createObjectURL(blob));
+          w.onmessage = function(ev){ manejarMotor(String(ev.data)); };
+          w.onerror = function(){ motorError = true; refrescarEstado(); };
+          motor = w;
+          w.postMessage("uci");
+        })
+        .catch(function(){
+          motorError = true;
+          motor = null;
+          refrescarEstado();
+        });
+    }
+
+    let candidatas = [];
+
+    function leerInfo(linea){
+      if(linea.indexOf("info") !== 0) return;
+      const sc = /score (cp|mate) (-?\d+)/.exec(linea);
+      if(sc){
+        let cp = parseInt(sc[2], 10);
+        if(sc[1] === "mate") cp = cp > 0 ? 30000 - cp : -30000 - cp;
+        const desdeBlancas = juego.turn() === "w" ? cp : -cp;
+        actualizarBarraEvaluacion(desdeBlancas);
+      }
+      if(linea.indexOf(" pv ") < 0) return;
+      const mpv = /multipv (\d+)/.exec(linea);
+      const pv = / pv (\S+)/.exec(linea);
+      if(!sc || !pv) return;
+      const k = mpv ? parseInt(mpv[1], 10) : 1;
+      let cp = parseInt(sc[2], 10);
+      if(sc[1] === "mate") cp = cp > 0 ? 30000 - cp : -30000 - cp;
+      candidatas[k - 1] = {mov: pv[1], cp: cp};
+    }
+
+    function elegirJugadaConErrores(lista, cfg, sorteo){
+      if(!lista.length) return null;
+      const mejor = lista[0];
+      if(lista.length < 2 || !(sorteo() < cfg.errores)) return mejor.mov;
+      const alternativas = lista.slice(1).filter(function(c){ return mejor.cp - c.cp <= cfg.perdidaMax; });
+      if(!alternativas.length) return mejor.mov;
+      return alternativas[Math.floor(sorteo() * alternativas.length)].mov;
+    }
+
+    function manejarMotor(linea){
+      if(linea.indexOf("info") === 0){ leerInfo(linea); return; }
+      if(linea === "uciok"){ motor.postMessage("isready"); return; }
+      if(linea === "readyok"){
+        if(!motorListo){ motorListo = true; refrescarEstado(); revisarBot(); }
         return;
       }
-    }
-    actualizarRelojes();
-  }, 100);
-}
-
-function reiniciarRelojes(){
-  detenerReloj();
-  tiempoBlancas = TIEMPO_INICIAL;
-  tiempoNegras = TIEMPO_INICIAL;
-  tiempoAgotado = null;
-  actualizarRelojes();
-}
-
-// --- Motor (Stockfish) ---
-// Primero intenta cargarlo desde libs/ (local). Si no está, lo baja de internet.
-const URL_MOTOR_LOCAL = "libs/stockfish.asm.js";
-const URL_MOTOR_CDN = "https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js";
-let motor = null;
-let motorListo = false;
-let motorError = false;
-let buscando = false;   // true mientras la compu está pensando
-let cancelar = false;   // true si hay que ignorar la jugada que está calculando
-
-function turnoDelBot(){
-  return modo === "bot" && juego.turn() !== colorHumano && !juego.game_over() && !tiempoAgotado;
-}
-
-function iniciarMotor(){
-  if(motor || motorError) return;
-  motor = "cargando";
-  fetch(URL_MOTOR_LOCAL)
-    .then(function(r){ if(!r.ok) throw new Error("local"); return r.text(); })
-    .catch(function(){ return fetch(URL_MOTOR_CDN).then(function(r){ if(!r.ok) throw new Error("cdn"); return r.text(); }); })
-    .then(function(codigo){
-      const blob = new Blob([codigo], {type: "text/javascript"});
-      const w = new Worker(URL.createObjectURL(blob));
-      w.onmessage = function(ev){ manejarMotor(String(ev.data)); };
-      w.onerror = function(){ motorError = true; refrescarEstado(); };
-      motor = w;
-      w.postMessage("uci");
-    })
-    .catch(function(){
-      motorError = true;
-      motor = null;
-      refrescarEstado();
-    });
-}
-
-// <<MOTOR_LOGICA
-// Jugadas candidatas que informa el motor en la búsqueda actual (1.ª = la mejor).
-let candidatas = [];
-
-function leerInfo(linea){
-  if(linea.indexOf("info") !== 0 || linea.indexOf(" pv ") < 0) return;
-  const mpv = /multipv (\d+)/.exec(linea);
-  const sc = /score (cp|mate) (-?\d+)/.exec(linea);
-  const pv = / pv (\S+)/.exec(linea);
-  if(!sc || !pv) return;
-  const k = mpv ? parseInt(mpv[1], 10) : 1;
-  let cp = parseInt(sc[2], 10);
-  if(sc[1] === "mate") cp = cp > 0 ? 30000 - cp : -30000 - cp;
-  candidatas[k - 1] = {mov: pv[1], cp: cp};
-}
-
-// Elige la mejor jugada, o a veces (con probabilidad cfg.errores) una de las siguientes opciones
-// cuya pérdida no supere cfg.perdidaMax. "sorteo" devuelve un número entre 0 y 1.
-function elegirJugadaConErrores(lista, cfg, sorteo){
-  if(!lista.length) return null;
-  const mejor = lista[0];
-  if(lista.length < 2 || !(sorteo() < cfg.errores)) return mejor.mov;
-  const alternativas = lista.slice(1).filter(function(c){ return mejor.cp - c.cp <= cfg.perdidaMax; });
-  if(!alternativas.length) return mejor.mov;
-  return alternativas[Math.floor(sorteo() * alternativas.length)].mov;
-}
-// MOTOR_LOGICA>>
-
-function manejarMotor(linea){
-  if(linea.indexOf("info") === 0){ leerInfo(linea); return; }
-  if(linea === "uciok"){ motor.postMessage("isready"); return; }
-  if(linea === "readyok"){
-    if(!motorListo){
-      motorListo = true;
-      refrescarEstado();
-      revisarBot();
-    }
-    return;
-  }
-  if(linea.indexOf("bestmove") === 0){
-    buscando = false;
-    if(cancelar){
-      cancelar = false;
-      revisarBot();
-      return;
-    }
-    if(!turnoDelBot()) return;
-    const mejor = linea.split(" ")[1];
-    if(!mejor || mejor === "(none)") return;
-    let m = mejor;
-    const n = NIVELES[nivel];
-    if(n.errores > 0){
-      const elegida = elegirJugadaConErrores(candidatas.filter(Boolean), n, Math.random);
-      if(elegida) m = elegida;
-    }
-    if(!juego.move({from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] || "q"})){
-      juego.move({from: mejor.slice(0, 2), to: mejor.slice(2, 4), promotion: mejor[4] || "q"});
-    }
-    actualizar();
-  }
-}
-
-function revisarBot(){
-  if(!turnoDelBot()) return;
-  if(!motorListo){ iniciarMotor(); return; }
-  if(buscando) return;
-  buscando = true;
-  cancelar = false;
-  const n = NIVELES[nivel];
-  if(Math.random() < n.azar){
-    // Jugada cualquiera: imita los descuidos de un principiante.
-    const posibles = juego.moves({verbose:true});
-    if(posibles.length){
-      temporizadorAzar = setTimeout(function(){
-        temporizadorAzar = null;
+      if(linea.indexOf("bestmove") === 0){
         buscando = false;
+        if(cancelar){ cancelar = false; revisarBot(); return; }
         if(!turnoDelBot()) return;
-        const m = posibles[Math.floor(Math.random() * posibles.length)];
-        juego.move({from: m.from, to: m.to, promotion: m.promotion || "q"});
+        const mejor = linea.split(" ")[1];
+        if(!mejor || mejor === "(none)") return;
+        let m = mejor;
+        const n = NIVELES[nivel];
+        if(n.errores > 0){
+          const elegida = elegirJugadaConErrores(candidatas.filter(Boolean), n, Math.random);
+          if(elegida) m = elegida;
+        }
+        if(!juego.move({from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] || "q"})){
+          juego.move({from: mejor.slice(0, 2), to: mejor.slice(2, 4), promotion: mejor[4] || "q"});
+        }
         actualizar();
-      }, 300 + Math.random() * 500);
-      return;
+      }
     }
-  }
-  candidatas = [];
-  motor.postMessage("setoption name Skill Level value " + n.skill);
-  motor.postMessage("setoption name MultiPV value " + n.multipv);
-  motor.postMessage("position fen " + juego.fen());
-  motor.postMessage(n.depth ? "go depth " + n.depth : "go movetime " + n.ms);
-}
 
-let temporizadorAzar = null;
-
-function cancelarBot(){
-  if(temporizadorAzar){
-    clearTimeout(temporizadorAzar);
-    temporizadorAzar = null;
-    buscando = false;
-    return;
-  }
-  if(buscando){
-    cancelar = true;
-    motor.postMessage("stop");
-  }
-}
-
-function refrescarEstado(){
-  let t = textoEstado();
-  if(vistaJugada !== null){
-    t = "Mirando la jugada " + vistaJugada + " de " + juego.history().length + ". " + t;
-  }
-  document.getElementById("estado").textContent = t;
-}
-
-// --- Tablero ---
-function nombre(fila, col){ return "abcdefgh"[col] + (8 - fila); }
-
-// Los relojes se ubican arriba/abajo según cómo esté girado el tablero:
-// el de arriba es siempre el del jugador que tiene sus piezas arriba.
-function ordenarRelojes(){
-  const rn = document.getElementById("relojNegras");
-  const rb = document.getElementById("relojBlancas");
-  if(girado){ rn.style.order = 3; rb.style.order = 1; }
-  else { rn.style.order = 1; rb.style.order = 3; }
-}
-
-function dibujar(){
-  const j = (vistaJugada !== null && juegoVista) ? juegoVista : juego;
-  const tab = j.board();
-  const hist = j.history({verbose:true});
-  const ult = hist[hist.length - 1];
-  const destinos = origen ? j.moves({square:origen, verbose:true}) : [];
-  tablero.innerHTML = "";
-  for(let i = 0; i < 8; i++){
-    for(let jj = 0; jj < 8; jj++){
-      const f = girado ? 7 - i : i;
-      const c = girado ? 7 - jj : jj;
-      const sq = nombre(f, c);
-      const p = tab[f][c];
-      const d = document.createElement("div");
-      d.className = "casilla " + ((f + c) % 2 === 0 ? "clara" : "oscura");
-      d.dataset.sq = sq;
-      // Texto para lectores de pantalla: casilla + pieza si la hay.
-      let etiqueta = sq;
-      if(p) etiqueta += ", " + NOMBRES_PIEZA[p.type] + (p.color === "w" ? " blanco" : " negro");
-      d.setAttribute("aria-label", etiqueta);
-      if(ult && (ult.from === sq || ult.to === sq)) d.classList.add("ultima");
-      if(sq === origen) d.classList.add("sel");
-      if(p && p.type === "k" && p.color === j.turn() && j.in_check()) d.classList.add("jaque");
-      const mv = destinos.find(m => m.to === sq);
-      if(mv) d.classList.add(p || mv.flags.indexOf("e") >= 0 ? "captura" : "legal");
-      if(jj === 0){
-        const n = document.createElement("span");
-        n.className = "coord n"; n.textContent = 8 - f; d.appendChild(n);
+    function revisarBot(){
+      if(!turnoDelBot()) return;
+      if(!motorListo){ iniciarMotor(); return; }
+      if(buscando) return;
+      buscando = true;
+      cancelar = false;
+      const n = NIVELES[nivel];
+      if(Math.random() < n.azar){
+        const posibles = juego.moves({verbose:true});
+        if(posibles.length){
+          temporizadorAzar = setTimeout(function(){
+            temporizadorAzar = null;
+            buscando = false;
+            if(!turnoDelBot()) return;
+            const m = posibles[Math.floor(Math.random() * posibles.length)];
+            juego.move({from: m.from, to: m.to, promotion: m.promotion || "q"});
+            actualizar();
+          }, 180 + Math.random() * 300);
+          return;
+        }
       }
-      if(i === 7){
-        const l = document.createElement("span");
-        l.className = "coord l"; l.textContent = "abcdefgh"[c]; d.appendChild(l);
+      candidatas = [];
+      motor.postMessage("setoption name Skill Level value " + n.skill);
+      motor.postMessage("setoption name MultiPV value " + n.multipv);
+      motor.postMessage("position fen " + juego.fen());
+      if(n.depth) motor.postMessage("go depth " + n.depth);
+      else motor.postMessage("go movetime " + n.ms);
+    }
+
+    function cancelarBot(){
+      if(temporizadorAzar){ clearTimeout(temporizadorAzar); temporizadorAzar = null; buscando = false; return; }
+      if(buscando && motor && motor.postMessage){ cancelar = true; motor.postMessage("stop"); }
+    }
+
+    function refrescarEstado(){
+      let t = textoEstado();
+      if(vistaJugada !== null){
+        t = "Mirando la jugada " + vistaJugada + " de " + juego.history().length + ". " + t;
       }
-      if(p){
+      document.getElementById("estado").textContent = t;
+    }
+
+    // Tablero
+    function nombre(fila, col){ return "abcdefgh"[col] + (8 - fila); }
+
+    function ordenarRelojes(){
+      const rn = document.getElementById("relojNegras");
+      const rb = document.getElementById("relojBlancas");
+      if(girado){ rn.style.order = 3; rb.style.order = 1; }
+      else { rn.style.order = 1; rb.style.order = 3; }
+    }
+
+    function dibujar(){
+      const j = (vistaJugada !== null && juegoVista) ? juegoVista : juego;
+      const tab = j.board();
+      const hist = j.history({verbose:true});
+      const ult = hist[hist.length - 1];
+      const destinos = origen ? j.moves({square:origen, verbose:true}) : [];
+      tablero.innerHTML = "";
+      for(let i = 0; i < 8; i++){
+        for(let jj = 0; jj < 8; jj++){
+          const f = girado ? 7 - i : i;
+          const c = girado ? 7 - jj : jj;
+          const sq = nombre(f, c);
+          const p = tab[f][c];
+          const d = document.createElement("div");
+          d.className = "casilla " + ((f + c) % 2 === 0 ? "clara" : "oscura");
+          d.dataset.sq = sq;
+          let etiqueta = sq;
+          if(p) etiqueta += ", " + NOMBRES_PIEZA[p.type] + (p.color === "w" ? " blanco" : " negro");
+          d.setAttribute("aria-label", etiqueta);
+          if(ult && (ult.from === sq || ult.to === sq)) d.classList.add("ultima");
+          if(sq === origen) d.classList.add("sel");
+          if(p && p.type === "k" && p.color === j.turn() && j.in_check()) d.classList.add("jaque");
+          const mv = destinos.find(m => m.to === sq);
+          if(mv) d.classList.add(p || mv.flags.indexOf("e") >= 0 ? "captura" : "legal");
+          if(resaltadoAcierto && resaltadoAcierto.indexOf(sq) >= 0) d.classList.add("casilla-acierto");
+          if(resaltadoError && resaltadoError.indexOf(sq) >= 0) d.classList.add("casilla-error");
+
+          if(jj === 0){
+            const n = document.createElement("span");
+            n.className = "coord n"; n.textContent = 8 - f; d.appendChild(n);
+          }
+          if(i === 7){
+            const l = document.createElement("span");
+            l.className = "coord l"; l.textContent = "abcdefgh"[c]; d.appendChild(l);
+          }
+          if(p){
+            const s = document.createElement("span");
+            s.className = "pieza " + p.color;
+            s.textContent = PIEZAS[p.type] + "\uFE0E";
+            d.appendChild(s);
+          }
+          tablero.appendChild(d);
+        }
+      }
+      ordenarRelojes();
+    }
+
+    function textoEstado(){
+      if(modo === "entrenamiento"){
+        if(bloqueoEntrenamiento) return "Acertijo resuelto. Cargando el siguiente…";
+        return "Entrenamiento: " + (PUZZLES[puzzleActual] ? PUZZLES[puzzleActual].titulo : "");
+      }
+      if(empateAcordado) return "Tablas (Empate) por acuerdo.";
+      if(tiempoAgotado) return "Se acabó el tiempo. Ganan las " + (tiempoAgotado === "w" ? "negras" : "blancas") + ".";
+      if(juego.in_checkmate()) return "Jaque mate. Ganan las " + (juego.turn() === "w" ? "negras" : "blancas") + ".";
+      if(juego.in_stalemate()) return "Tablas (Empate) por rey ahogado.";
+      if(juego.in_threefold_repetition()) return "Tablas (Empate) por repetición.";
+      if(juego.insufficient_material()) return "Tablas (Empate) por material insuficiente.";
+      if(juego.in_draw()) return "Tablas (Empate).";
+      if(turnoDelBot()){
+        if(motorError) return "No se pudo cargar el motor. Revisá tu internet o jugá de a 2.";
+        return motorListo ? "La compu está pensando…" : "Cargando el motor de la compu…";
+      }
+      return "Juegan las " + (juego.turn() === "w" ? "blancas" : "negras") + (juego.in_check() ? " (jaque)." : ".");
+    }
+
+    function listaJugadas(){
+      const hist = juego.history({verbose:true});
+      const cont = document.getElementById("listaJugadasLateral");
+      if(!hist.length){
+        cont.innerHTML = '<span style="color:var(--suave);font-size:.85rem;">Las jugadas van a aparecer acá (ej: e2-e4).</span>';
+        return;
+      }
+      let html = "";
+      for(let k = 0; k < hist.length; k += 2){
+        const num = (k / 2 + 1) + ".";
+        const m1 = hist[k];
+        const m2 = hist[k + 1];
+        html += '<div class="jugada-fila">';
+        html += '<span class="jugada-num">' + num + '</span>';
+        html += '<span class="jugada-mov">' + m1.san + '<span class="jugada-coord">(' + m1.from + '-' + m1.to + ')</span></span>';
+        if(m2){
+          html += '<span class="jugada-mov">' + m2.san + '<span class="jugada-coord">(' + m2.from + '-' + m2.to + ')</span></span>';
+        } else {
+          html += '<span></span>';
+        }
+        html += '</div>';
+      }
+      cont.innerHTML = html;
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    const VALORES = {p: 1, n: 3, b: 3, r: 5, q: 9};
+    const INICIALES = {p: 8, n: 2, b: 2, r: 2, q: 1};
+    const ORDEN_CAPTURAS = ["q", "r", "b", "n", "p"];
+
+    function dibujarCapturas(idCaja, colorRival, ventaja){
+      const caja = document.getElementById(idCaja);
+      caja.innerHTML = "";
+      const tab = juego.board();
+      const cont = {p: 0, n: 0, b: 0, r: 0, q: 0};
+      for(let f = 0; f < 8; f++){
+        for(let c = 0; c < 8; c++){
+          const p = tab[f][c];
+          if(p && p.color === colorRival && p.type !== "k") cont[p.type]++;
+        }
+      }
+      ORDEN_CAPTURAS.forEach(function(t){
+        const faltan = Math.max(0, INICIALES[t] - cont[t]);
+        for(let i = 0; i < faltan; i++){
+          const s = document.createElement("span");
+          s.className = "pz " + colorRival;
+          s.textContent = PIEZAS[t] + "\uFE0E";
+          caja.appendChild(s);
+        }
+      });
+      if(ventaja > 0){
+        const v = document.createElement("span");
+        v.className = "ventaja";
+        v.textContent = "+" + ventaja;
+        caja.appendChild(v);
+      }
+    }
+
+    function actualizarCapturas(){
+      const tab = juego.board();
+      const mat = {w: 0, b: 0};
+      for(let f = 0; f < 8; f++){
+        for(let c = 0; c < 8; c++){
+          const p = tab[f][c];
+          if(p && p.type !== "k") mat[p.color] += VALORES[p.type];
+        }
+      }
+      dibujarCapturas("capturasBlancas", "b", mat.w - mat.b);
+      dibujarCapturas("capturasNegras", "w", mat.b - mat.w);
+    }
+
+    function actualizar(){
+      vistaJugada = null;
+      juegoVista = null;
+      dibujar();
+      actualizarCapturas();
+      refrescarEstado();
+      listaJugadas();
+      actualizarRelojes();
+      sonarUltimaJugada();
+      actualizarFlechas();
+
+      if(modo !== "entrenamiento" && motorListo && !juego.game_over() && !tiempoAgotado && !empateAcordado){
+        // El motor actualiza la barra
+      } else {
+        evaluarHeuristico();
+      }
+
+      if(modo === "entrenamiento") return;
+
+      if(!juego.game_over() && !tiempoAgotado && !empateAcordado){
+        finMostrado = false;
+        guardarPartidaLocal();
+        iniciarReloj();
+        revisarBot();
+      } else {
+        detenerReloj();
+        cancelarBot();
+        cerrarCoronacion();
+        if(!finMostrado) sonar("fin");
+        guardarPartida();
+        registrarEstadistica();
+        borrarPartidaLocal();
+        mostrarFin();
+      }
+    }
+
+    function declararTablas(){
+      cerrarMenu();
+      if(modo === "entrenamiento") return;
+      if(juego.game_over() || tiempoAgotado || empateAcordado) return;
+      if(juego.history().length < 1) return;
+      empateAcordado = true;
+      detenerReloj();
+      cancelarBot();
+      actualizar();
+    }
+
+    function irAJugada(indice){
+      const total = juego.history().length;
+      if(indice < 0) indice = 0;
+      origen = null;
+      if(indice >= total){
+        vistaJugada = null;
+        juegoVista = null;
+      } else {
+        vistaJugada = indice;
+        const hist = juego.history({verbose:true});
+        const tmp = new Chess();
+        for(let i = 0; i < indice; i++){
+          tmp.move({from: hist[i].from, to: hist[i].to, promotion: hist[i].promotion});
+        }
+        juegoVista = tmp;
+      }
+      dibujar();
+      refrescarEstado();
+      actualizarFlechas();
+    }
+
+    function posicionVista(){
+      return vistaJugada === null ? juego.history().length : vistaJugada;
+    }
+
+    function actualizarFlechas(){
+      const total = juego.history().length;
+      const actual = posicionVista();
+      document.getElementById("flechaAnt").disabled = actual <= 0;
+      document.getElementById("flechaSig").disabled = actual >= total;
+      document.getElementById("flechaFin").disabled = vistaJugada === null;
+    }
+
+    document.getElementById("flechaAnt").onclick = function(){ irAJugada(posicionVista() - 1); };
+    document.getElementById("flechaSig").onclick = function(){ irAJugada(posicionVista() + 1); };
+    document.getElementById("flechaFin").onclick = function(){ irAJugada(juego.history().length); };
+
+    // Coronación
+    const OPCIONES_CORONA = [
+      {tipo: "q", nombre: "Dama"},
+      {tipo: "r", nombre: "Torre"},
+      {tipo: "b", nombre: "Alfil"},
+      {tipo: "n", nombre: "Caballo"}
+    ];
+
+    function mostrarCoronacion(color){
+      const caja = document.getElementById("opcionesCorona");
+      caja.innerHTML = "";
+      OPCIONES_CORONA.forEach(function(o){
+        const b = document.createElement("button");
         const s = document.createElement("span");
-        s.className = "pieza " + p.color;
-        s.textContent = PIEZAS[p.type] + "\uFE0E";
-        d.appendChild(s);
-      }
-      tablero.appendChild(d);
+        s.className = "pieza " + color;
+        s.textContent = PIEZAS[o.tipo] + "\uFE0E";
+        const t = document.createElement("small");
+        t.textContent = o.nombre;
+        b.appendChild(s);
+        b.appendChild(t);
+        b.onclick = function(){ elegirCorona(o.tipo); };
+        caja.appendChild(b);
+      });
+      document.getElementById("coronacion").classList.remove("oculto");
     }
-  }
-  ordenarRelojes();
-}
 
-function textoEstado(){
-  if(tiempoAgotado){
-    return "Se acabó el tiempo. Ganan las " + (tiempoAgotado === "w" ? "negras" : "blancas") + ".";
-  }
-  if(juego.in_checkmate()) return "Jaque mate. Ganan las " + (juego.turn() === "w" ? "negras" : "blancas") + ".";
-  if(juego.in_stalemate()) return "Tablas por rey ahogado.";
-  if(juego.in_threefold_repetition()) return "Tablas por repetición.";
-  if(juego.insufficient_material()) return "Tablas por material insuficiente.";
-  if(juego.in_draw()) return "Tablas.";
-  if(turnoDelBot()){
-    if(motorError) return "No se pudo cargar el motor de la compu. Revisá tu internet o jugá de a 2.";
-    return motorListo ? "La compu está pensando…" : "Cargando el motor de la compu…";
-  }
-  return "Juegan las " + (juego.turn() === "w" ? "blancas" : "negras") + (juego.in_check() ? " (jaque)." : ".");
-}
-
-function listaJugadas(){
-  const h = juego.history();
-  let html = "";
-  for(let k = 0; k < h.length; k += 2){
-    html += "<b>" + (k / 2 + 1) + ".</b> " + h[k] + " " + (h[k + 1] || "") + " &nbsp; ";
-  }
-  const caja = document.getElementById("jugadas");
-  caja.innerHTML = html || "Las jugadas van a aparecer acá.";
-  caja.scrollLeft = caja.scrollWidth;
-}
-
-// --- Material capturado ---
-const VALORES = {p: 1, n: 3, b: 3, r: 5, q: 9};
-const INICIALES = {p: 8, n: 2, b: 2, r: 2, q: 1};
-const ORDEN_CAPTURAS = ["q", "r", "b", "n", "p"];
-
-function dibujarCapturas(idCaja, colorRival, ventaja){
-  const caja = document.getElementById(idCaja);
-  caja.innerHTML = "";
-  const tab = juego.board();
-  const cont = {p: 0, n: 0, b: 0, r: 0, q: 0};
-  for(let f = 0; f < 8; f++){
-    for(let c = 0; c < 8; c++){
-      const p = tab[f][c];
-      if(p && p.color === colorRival && p.type !== "k") cont[p.type]++;
+    function cerrarCoronacion(){
+      coronando = null;
+      document.getElementById("coronacion").classList.add("oculto");
     }
-  }
-  ORDEN_CAPTURAS.forEach(function(t){
-    const faltan = Math.max(0, INICIALES[t] - cont[t]);
-    for(let i = 0; i < faltan; i++){
-      const s = document.createElement("span");
-      s.className = "pz " + colorRival;
-      s.textContent = PIEZAS[t] + "\uFE0E";
-      caja.appendChild(s);
-    }
-  });
-  if(ventaja > 0){
-    const v = document.createElement("span");
-    v.className = "ventaja";
-    v.textContent = "+" + ventaja;
-    caja.appendChild(v);
-  }
-}
 
-function actualizarCapturas(){
-  const tab = juego.board();
-  const mat = {w: 0, b: 0};
-  for(let f = 0; f < 8; f++){
-    for(let c = 0; c < 8; c++){
-      const p = tab[f][c];
-      if(p && p.type !== "k") mat[p.color] += VALORES[p.type];
-    }
-  }
-  // Lo que capturaron las blancas son piezas negras que faltan, y al revés.
-  dibujarCapturas("capturasBlancas", "b", mat.w - mat.b);
-  dibujarCapturas("capturasNegras", "w", mat.b - mat.w);
-}
-
-function actualizar(){
-  // Cualquier cambio real de la partida vuelve a la jugada actual.
-  vistaJugada = null;
-  juegoVista = null;
-  dibujar();
-  actualizarCapturas();
-  refrescarEstado();
-  listaJugadas();
-  actualizarRelojes();
-  sonarUltimaJugada();
-  actualizarFlechas();
-  if(!juego.game_over() && !tiempoAgotado){
-    finMostrado = false; // si la partida se retoma (por ejemplo con Deshacer), el cartel puede volver a salir
-    guardarPartidaLocal();
-    iniciarReloj();
-    revisarBot();
-  } else {
-    detenerReloj();
-    cancelarBot();
-    cerrarCoronacion();
-    if(!finMostrado) sonar("fin");
-    guardarPartida();
-    registrarEstadistica();
-    borrarPartidaLocal();
-    mostrarFin();
-  }
-}
-
-// --- Recorrer las jugadas con las flechas (sin tocar la partida real ni los relojes) ---
-function irAJugada(indice){
-  const total = juego.history().length;
-  if(indice < 0) indice = 0;
-  origen = null;
-  if(indice >= total){
-    vistaJugada = null;
-    juegoVista = null;
-  } else {
-    vistaJugada = indice;
-    const hist = juego.history({verbose:true});
-    const tmp = new Chess();
-    for(let i = 0; i < indice; i++){
-      tmp.move({from: hist[i].from, to: hist[i].to, promotion: hist[i].promotion});
-    }
-    juegoVista = tmp;
-  }
-  dibujar();
-  refrescarEstado();
-  actualizarFlechas();
-}
-
-function posicionVista(){
-  return vistaJugada === null ? juego.history().length : vistaJugada;
-}
-
-function actualizarFlechas(){
-  const total = juego.history().length;
-  const actual = posicionVista();
-  document.getElementById("flechaAnt").disabled = actual <= 0;
-  document.getElementById("flechaSig").disabled = actual >= total;
-  document.getElementById("flechaFin").disabled = vistaJugada === null;
-}
-
-document.getElementById("flechaAnt").onclick = function(){ irAJugada(posicionVista() - 1); };
-document.getElementById("flechaSig").onclick = function(){ irAJugada(posicionVista() + 1); };
-document.getElementById("flechaFin").onclick = function(){ irAJugada(juego.history().length); };
-
-// --- Coronación de peón ---
-const OPCIONES_CORONA = [
-  {tipo: "q", nombre: "Dama"},
-  {tipo: "r", nombre: "Torre"},
-  {tipo: "b", nombre: "Alfil"},
-  {tipo: "n", nombre: "Caballo"}
-];
-
-function mostrarCoronacion(color){
-  const caja = document.getElementById("opcionesCorona");
-  caja.innerHTML = "";
-  OPCIONES_CORONA.forEach(function(o){
-    const b = document.createElement("button");
-    const s = document.createElement("span");
-    s.className = "pieza " + color;
-    s.textContent = PIEZAS[o.tipo] + "\uFE0E";
-    const t = document.createElement("small");
-    t.textContent = o.nombre;
-    b.appendChild(s);
-    b.appendChild(t);
-    b.onclick = function(){ elegirCorona(o.tipo); };
-    caja.appendChild(b);
-  });
-  document.getElementById("coronacion").classList.remove("oculto");
-}
-
-function cerrarCoronacion(){
-  coronando = null;
-  document.getElementById("coronacion").classList.add("oculto");
-}
-
-function elegirCorona(tipo){
-  if(!coronando) return;
-  const jugada = {from: coronando.from, to: coronando.to, promotion: tipo};
-  cerrarCoronacion();
-  juego.move(jugada);
-  origen = null;
-  actualizar();
-}
-
-document.getElementById("cancelarCorona").onclick = function(){
-  cerrarCoronacion();
-  origen = null;
-  dibujar();
-};
-
-// --- Guardado anónimo de partidas (Supabase) ---
-const SUPABASE_URL = "https://idlloyojxvnpriyjejgo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_MRSohADWV2yNDbBoqVLkKg_hdSdMexH"; // clave pública: solo permite guardar partidas
-let partidaGuardada = false;
-
-function resultadoYMotivo(){
-  if(tiempoAgotado) return {resultado: tiempoAgotado === "w" ? "negras" : "blancas", motivo: "tiempo"};
-  if(juego.in_checkmate()) return {resultado: juego.turn() === "w" ? "negras" : "blancas", motivo: "jaque mate"};
-  if(juego.in_stalemate()) return {resultado: "tablas", motivo: "rey ahogado"};
-  if(juego.in_threefold_repetition()) return {resultado: "tablas", motivo: "repeticion"};
-  if(juego.insufficient_material()) return {resultado: "tablas", motivo: "material insuficiente"};
-  return {resultado: "tablas", motivo: "tablas"};
-}
-
-function guardarPartida(){
-  if(partidaGuardada || !SUPABASE_URL || !SUPABASE_KEY) return;
-  const jugadas = juego.history().length;
-  if(jugadas < 2) return;
-  partidaGuardada = true;
-  const rm = resultadoYMotivo();
-  const datos = {
-    modo: modo,
-    nivel: modo === "bot" ? parseInt(nivel, 10) : null,
-    color_humano: modo === "bot" ? colorHumano : null,
-    minutos: Math.round(TIEMPO_INICIAL / 60000),
-    resultado: rm.resultado,
-    motivo: rm.motivo,
-    jugadas: jugadas,
-    pgn: juego.pgn()
-  };
-  try{
-    const cabeceras = {
-      "apikey": SUPABASE_KEY,
-      "Content-Type": "application/json",
-      "Prefer": "return=minimal"
-    };
-    // Las claves nuevas (sb_publishable_...) van solo en "apikey"; las viejas (JWT) también en Authorization.
-    if(SUPABASE_KEY.indexOf("sb_") !== 0) cabeceras["Authorization"] = "Bearer " + SUPABASE_KEY;
-    fetch(SUPABASE_URL + "/rest/v1/partidas", {
-      method: "POST",
-      headers: cabeceras,
-      body: JSON.stringify(datos),
-      keepalive: true
-    }).catch(function(){});
-  } catch(e){}
-}
-
-// --- Estadísticas personales (se guardan solo en este navegador) ---
-const CLAVE_STATS = "scorpioqueen_stats_v2";
-let estadisticaRegistrada = false;
-
-function statsVacias(){ return {g: 0, p: 0, t: 0, racha: 0, mejor: 0, niveles: {}}; }
-
-function leerStats(){
-  try{
-    const t = localStorage.getItem(CLAVE_STATS);
-    if(t){
-      const s = JSON.parse(t);
-      if(s && typeof s.g === "number" && s.niveles) return s;
-    }
-  } catch(e){}
-  return statsVacias();
-}
-
-function guardarStats(s){
-  try{ localStorage.setItem(CLAVE_STATS, JSON.stringify(s)); } catch(e){}
-}
-
-function registrarEstadistica(){
-  if(estadisticaRegistrada || modo !== "bot") return;
-  if(juego.history().length < 2) return;
-  estadisticaRegistrada = true;
-  const r = resultadoYMotivo().resultado;
-  const s = leerStats();
-  const lv = s.niveles[nivel] || {g: 0, p: 0, t: 0};
-  const gane = (r === "blancas" && colorHumano === "w") || (r === "negras" && colorHumano === "b");
-  if(r === "tablas"){
-    s.t++; lv.t++;
-  } else if(gane){
-    s.g++; lv.g++; s.racha++;
-    if(s.racha > s.mejor) s.mejor = s.racha;
-  } else {
-    s.p++; lv.p++; s.racha = 0;
-  }
-  s.niveles[nivel] = lv;
-  guardarStats(s);
-}
-
-const NOMBRES_NIVEL = {"1": "Fácil", "2": "Intermedio", "3": "Difícil"};
-
-function dibujarStats(){
-  const s = leerStats();
-  const total = s.g + s.p + s.t;
-  const resumen = document.getElementById("statsResumen");
-  const niveles = document.getElementById("statsNiveles");
-  resumen.innerHTML = "";
-  niveles.innerHTML = "";
-  if(total === 0){
-    const p = document.createElement("p");
-    p.textContent = "Todavía no terminaste partidas contra la compu. Jugá una y vas a verla acá.";
-    resumen.appendChild(p);
-    return;
-  }
-  const grilla = document.createElement("div");
-  grilla.className = "datos";
-  [["Jugadas", total], ["Ganadas", s.g], ["Perdidas", s.p], ["Tablas", s.t], ["Racha actual", s.racha], ["Mejor racha", s.mejor]].forEach(function(d){
-    const caja = document.createElement("div");
-    caja.className = "dato";
-    const n = document.createElement("b");
-    n.textContent = d[1];
-    const e = document.createElement("span");
-    e.textContent = d[0];
-    caja.appendChild(n);
-    caja.appendChild(e);
-    grilla.appendChild(caja);
-  });
-  resumen.appendChild(grilla);
-
-  const tabla = document.createElement("table");
-  tabla.className = "tabla-niveles";
-  const cab = document.createElement("tr");
-  ["Nivel", "G", "P", "T"].forEach(function(t){
-    const th = document.createElement("th");
-    th.textContent = t;
-    cab.appendChild(th);
-  });
-  tabla.appendChild(cab);
-  Object.keys(NOMBRES_NIVEL).forEach(function(k){
-    const lv = s.niveles[k];
-    if(!lv) return;
-    const fila = document.createElement("tr");
-    [NOMBRES_NIVEL[k], lv.g, lv.p, lv.t].forEach(function(v){
-      const td = document.createElement("td");
-      td.textContent = v;
-      fila.appendChild(td);
-    });
-    tabla.appendChild(fila);
-  });
-  niveles.appendChild(tabla);
-}
-
-// --- Paneles que se deslizan desde abajo (guía y estadísticas) ---
-function abrirHoja(id){
-  const e = document.getElementById(id);
-  e.classList.add("abierta");
-  e.setAttribute("aria-hidden", "false");
-}
-
-function cerrarHoja(id){
-  const e = document.getElementById(id);
-  e.classList.remove("abierta");
-  e.setAttribute("aria-hidden", "true");
-}
-
-["guia", "stats"].forEach(function(id){
-  document.getElementById(id).addEventListener("click", function(e){
-    if(e.target === this) cerrarHoja(id);
-  });
-});
-document.addEventListener("keydown", function(e){
-  if(e.key === "Escape"){ cerrarHoja("guia"); cerrarHoja("stats"); cerrarMenu(); }
-});
-document.getElementById("btnGuia").onclick = function(){ cerrarMenu(); abrirHoja("guia"); };
-document.getElementById("cerrarGuia").onclick = function(){ cerrarHoja("guia"); };
-document.getElementById("btnStats").onclick = function(){ cerrarMenu(); dibujarStats(); abrirHoja("stats"); };
-document.getElementById("cerrarStats").onclick = function(){ cerrarHoja("stats"); };
-
-let confirmandoBorrado = false;
-document.getElementById("borrarStats").onclick = function(){
-  if(!confirmandoBorrado){
-    confirmandoBorrado = true;
-    this.textContent = "¿Seguro? Tocá de nuevo";
-    return;
-  }
-  confirmandoBorrado = false;
-  this.textContent = "Borrar estadísticas";
-  guardarStats(statsVacias());
-  dibujarStats();
-};
-
-// --- Menú deslizable ---
-const menuFondo = document.getElementById("menuFondo");
-function abrirMenu(){
-  menuFondo.classList.add("abierto");
-  menuFondo.setAttribute("aria-hidden", "false");
-}
-function cerrarMenu(){
-  menuFondo.classList.remove("abierto");
-  menuFondo.setAttribute("aria-hidden", "true");
-}
-document.getElementById("btnMenu").onclick = abrirMenu;
-document.getElementById("cerrarMenu").onclick = cerrarMenu;
-menuFondo.addEventListener("click", function(e){
-  if(e.target === menuFondo) cerrarMenu();
-});
-
-// --- Fin de la partida ---
-let finMostrado = false;
-
-function textoFin(){
-  if(tiempoAgotado) return "Se acabó el tiempo. Ganan las " + (tiempoAgotado === "w" ? "negras" : "blancas") + ".";
-  if(juego.in_checkmate()) return "¡Jaque mate! Ganan las " + (juego.turn() === "w" ? "negras" : "blancas") + ".";
-  if(juego.in_stalemate()) return "Tablas por rey ahogado.";
-  if(juego.in_threefold_repetition()) return "Tablas por repetición.";
-  if(juego.insufficient_material()) return "Tablas por material insuficiente.";
-  if(juego.in_draw()) return "Tablas.";
-  return "Fin de la partida.";
-}
-
-function mostrarFin(){
-  if(finMostrado) return;
-  finMostrado = true;
-  document.getElementById("finTexto").textContent = textoFin();
-  document.getElementById("fin").classList.remove("oculto");
-}
-
-function cerrarFin(){
-  document.getElementById("fin").classList.add("oculto");
-}
-
-document.getElementById("revancha").onclick = nuevaPartida;
-document.getElementById("cerrarFin").onclick = cerrarFin;
-
-// === GUARDAR_CONTINUAR ===
-// Guarda la partida en curso en este navegador (localStorage) para poder continuarla
-// después de cerrar la página. No guarda datos personales.
-const CLAVE_PARTIDA = "scorpioqueen_partida_v1";
-const VIGENCIA_PARTIDA = 7 * 24 * 60 * 60 * 1000; // 7 días
-
-function leerPartidaLocal(){
-  try{
-    const t = localStorage.getItem(CLAVE_PARTIDA);
-    if(!t) return null;
-    const d = JSON.parse(t);
-    if(d && typeof d.pgn === "string" && d.pgn && typeof d.fecha === "number") return d;
-  } catch(e){}
-  return null;
-}
-
-function guardarPartidaLocal(){
-  try{
-    if(juego.game_over() || tiempoAgotado) return;
-    if(juego.history().length < 1) return; // sin jugadas no hay nada para continuar
-    localStorage.setItem(CLAVE_PARTIDA, JSON.stringify({
-      pgn: juego.pgn(),
-      modo: modo,
-      nivel: nivel,
-      color: colorHumano,
-      minutos: Math.round(TIEMPO_INICIAL / 60000),
-      tiempoBlancas: tiempoBlancas,
-      tiempoNegras: tiempoNegras,
-      girado: girado,
-      fecha: Date.now()
-    }));
-  } catch(e){}
-}
-
-function borrarPartidaLocal(){
-  try{ localStorage.removeItem(CLAVE_PARTIDA); } catch(e){}
-}
-
-function cargarPartidaLocal(){
-  const datos = leerPartidaLocal();
-  document.getElementById("continuar").classList.add("oculto");
-  if(!datos) return;
-  try{
-    if(datos.modo === "bot" || datos.modo === "dos") document.getElementById("modo").value = datos.modo;
-    if(datos.nivel && NIVELES[datos.nivel]) document.getElementById("nivel").value = datos.nivel;
-    if(datos.color === "w" || datos.color === "b") document.getElementById("color").value = datos.color;
-    if([1, 3, 5, 10].indexOf(datos.minutos) >= 0) document.getElementById("tiempo").value = String(datos.minutos);
-    nuevaPartida();
-    cancelarBot(); // por si la compu ya empezó a pensar en la posición inicial
-    if(!juego.load_pgn(datos.pgn)){
-      borrarPartidaLocal();
-      nuevaPartida();
-      return;
-    }
-    if(typeof datos.tiempoBlancas === "number") tiempoBlancas = Math.max(0, Math.min(datos.tiempoBlancas, TIEMPO_INICIAL));
-    if(typeof datos.tiempoNegras === "number") tiempoNegras = Math.max(0, Math.min(datos.tiempoNegras, TIEMPO_INICIAL));
-    tiempoAgotado = null;
-    girado = !!datos.girado;
-    jugadasSonadas = juego.history().length;
-    origen = null;
-    actualizar();
-  } catch(e){
-    borrarPartidaLocal();
-  }
-}
-
-function mostrarTarjetaContinuar(){
-  const datos = leerPartidaLocal();
-  if(!datos) return;
-  if(Date.now() - datos.fecha > VIGENCIA_PARTIDA){
-    borrarPartidaLocal();
-    return;
-  }
-  document.getElementById("continuar").classList.remove("oculto");
-}
-
-document.getElementById("btnContinuar").onclick = cargarPartidaLocal;
-document.getElementById("btnEmpezarNuevo").onclick = function(){
-  document.getElementById("continuar").classList.add("oculto");
-  borrarPartidaLocal();
-  nuevaPartida();
-};
-// === FIN GUARDAR_CONTINUAR ===
-
-// --- Partida nueva y opciones ---
-function nuevaPartida(){
-  cerrarCoronacion();
-  cerrarFin();
-  finMostrado = false;
-  partidaGuardada = false;
-  estadisticaRegistrada = false;
-  cancelarBot();
-  modo = document.getElementById("modo").value;
-  nivel = document.getElementById("nivel").value;
-  const eleccionColor = document.getElementById("color").value;
-  colorHumano = eleccionColor === "r" ? (Math.random() < 0.5 ? "w" : "b") : eleccionColor;
-  document.getElementById("descNivel").textContent = NIVELES[nivel].desc;
-
-  const botones = document.querySelectorAll(".solo-bot");
-  for(let i = 0; i < botones.length; i++){
-    botones[i].classList.toggle("oculto", modo !== "bot");
-  }
-
-  const blancas = document.getElementById("nombreBlancas");
-  const negras = document.getElementById("nombreNegras");
-  if(modo === "bot"){
-    blancas.textContent = colorHumano === "w" ? "Vos (blancas)" : "Compu (blancas)";
-    negras.textContent = colorHumano === "b" ? "Vos (negras)" : "Compu (negras)";
-    girado = colorHumano === "b";
-    iniciarMotor();
-  } else {
-    blancas.textContent = "Blancas";
-    negras.textContent = "Negras";
-    girado = false;
-  }
-
-  TIEMPO_INICIAL = parseInt(document.getElementById("tiempo").value, 10) * 60 * 1000;
-  juego.reset();
-  origen = null;
-  reiniciarRelojes();
-  actualizar();
-}
-
-tablero.addEventListener("click", function(e){
-  const el = e.target.closest(".casilla");
-  if(!el) return;
-  if(vistaJugada !== null){ irAJugada(juego.history().length); return; }
-  if(coronando || juego.game_over() || tiempoAgotado) return;
-  if(modo === "bot" && juego.turn() !== colorHumano) return;
-  const sq = el.dataset.sq;
-  if(origen){
-    const valida = juego.moves({square:origen, verbose:true}).find(m => m.to === sq);
-    if(valida && valida.flags.indexOf("p") >= 0){
-      coronando = {from: origen, to: sq};
-      mostrarCoronacion(juego.turn());
-      return;
-    }
-    if(valida){
-      juego.move({from:origen, to:sq});
+    function elegirCorona(tipo){
+      if(!coronando) return;
+      const jugada = {from: coronando.from, to: coronando.to, promotion: tipo};
+      cerrarCoronacion();
+      juego.move(jugada);
       origen = null;
       actualizar();
-      return;
     }
+
+    document.getElementById("cancelarCorona").onclick = function(){
+      cerrarCoronacion();
+      origen = null;
+      dibujar();
+    };
+
+    // Modo entrenamiento
+    function cargarPuzzle(indice){
+      if(!PUZZLES.length) return;
+      puzzleActual = (indice + PUZZLES.length) % PUZZLES.length;
+      pasoPuzzle = 0;
+      bloqueoEntrenamiento = false;
+      resaltadoAcierto = null;
+      resaltadoError = null;
+      origen = null;
+      const p = PUZZLES[puzzleActual];
+      juego.load(p.fen);
+      girado = false;
+      evaluarHeuristico();
+      document.getElementById("cajaEntrenamiento").style.display = "block";
+      document.getElementById("entrenamientoTitulo").textContent = (puzzleActual + 1) + "/" + PUZZLES.length + " · " + p.titulo;
+      document.getElementById("entrenamientoMsg").textContent = p.desc;
+      dibujar();
+      actualizarCapturas();
+      refrescarEstado();
+      listaJugadas();
+      actualizarRelojes();
+      actualizarFlechas();
+      sonarUltimaJugada();
+    }
+
+    function salirEntrenamiento(){
+      document.getElementById("cajaEntrenamiento").style.display = "none";
+      modo = "bot";
+      document.getElementById("modo").value = "bot";
+      nuevaPartida();
+    }
+
+    function procesarJugadaEntrenamiento(from, to, promotion){
+      const p = PUZZLES[puzzleActual];
+      if(!p || bloqueoEntrenamiento) return;
+      const uci = from + to + (promotion || "");
+      const esperada = p.solucion[pasoPuzzle];
+      const coincide = uci === esperada || (from + to === esperada.slice(0, 4) && esperada.length === 4);
+
+      if(coincide){
+        if(promotion === undefined && esperada.length === 5){
+          coronando = {from, to};
+          mostrarCoronacion(juego.turn());
+          return;
+        }
+        juego.move({from, to, promotion: promotion || (esperada[4] || "q")});
+        origen = null;
+        resaltadoAcierto = [from, to];
+        resaltadoError = null;
+        sonar("acierto");
+        document.getElementById("entrenamientoMsg").textContent = "¡Correcto! Casilla en verde.";
+        dibujar();
+        actualizarCapturas();
+        listaJugadas();
+        evaluarHeuristico();
+
+        pasoPuzzle++;
+        if(pasoPuzzle >= p.solucion.length){
+          bloqueoEntrenamiento = true;
+          refrescarEstado();
+          setTimeout(function(){
+            if(modo === "entrenamiento") cargarPuzzle(puzzleActual + 1);
+          }, 1200);
+        } else {
+          setTimeout(function(){
+            if(modo !== "entrenamiento") return;
+            const resp = p.solucion[pasoPuzzle];
+            if(resp){
+              juego.move({from: resp.slice(0,2), to: resp.slice(2,4), promotion: resp[4] || "q"});
+              pasoPuzzle++;
+              resaltadoAcierto = null;
+              dibujar();
+              actualizarCapturas();
+              listaJugadas();
+              sonar("mover");
+              if(pasoPuzzle >= p.solucion.length){
+                bloqueoEntrenamiento = true;
+                refrescarEstado();
+                setTimeout(function(){
+                  if(modo === "entrenamiento") cargarPuzzle(puzzleActual + 1);
+                }, 1200);
+              }
+            }
+          }, 450);
+        }
+      } else {
+        resaltadoError = [from, to];
+        resaltadoAcierto = null;
+        sonar("error");
+        document.getElementById("entrenamientoMsg").textContent = "Movimiento incorrecto (en rojo). Intentá de nuevo.";
+        dibujar();
+        if(timeoutResaltado) clearTimeout(timeoutResaltado);
+        timeoutResaltado = setTimeout(function(){
+          resaltadoError = null;
+          origen = null;
+          dibujar();
+        }, 650);
+      }
+    }
+
+    // Supabase
+    const SUPABASE_URL = "https://idlloyojxvnpriyjejgo.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_MRSohADWV2yNDbBoqVLkKg_hdSdMexH";
+    let partidaGuardada = false;
+
+    function resultadoYMotivo(){
+      if(empateAcordado) return {resultado: "tablas", motivo: "acuerdo"};
+      if(tiempoAgotado) return {resultado: tiempoAgotado === "w" ? "negras" : "blancas", motivo: "tiempo"};
+      if(juego.in_checkmate()) return {resultado: juego.turn() === "w" ? "negras" : "blancas", motivo: "jaque mate"};
+      if(juego.in_stalemate()) return {resultado: "tablas", motivo: "rey ahogado"};
+      if(juego.in_threefold_repetition()) return {resultado: "tablas", motivo: "repeticion"};
+      if(juego.insufficient_material()) return {resultado: "tablas", motivo: "material insuficiente"};
+      if(juego.in_draw()) return {resultado: "tablas", motivo: "empate"};
+      return {resultado: "tablas", motivo: "tablas"};
+    }
+
+    function guardarPartida(){
+      if(partidaGuardada || !SUPABASE_URL || !SUPABASE_KEY) return;
+      const jugadas = juego.history().length;
+      if(jugadas < 2) return;
+      partidaGuardada = true;
+      const rm = resultadoYMotivo();
+      const datos = {
+        modo: modo,
+        nivel: modo === "bot" ? parseInt(nivel, 10) : null,
+        color_humano: modo === "bot" ? colorHumano : null,
+        minutos: Math.round(TIEMPO_INICIAL / 60000),
+        resultado: rm.resultado,
+        motivo: rm.motivo,
+        jugadas: jugadas,
+        pgn: juego.pgn()
+      };
+      try{
+        const cabeceras = {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        };
+        if(SUPABASE_KEY.indexOf("sb_") !== 0) cabeceras["Authorization"] = "Bearer " + SUPABASE_KEY;
+        fetch(SUPABASE_URL + "/rest/v1/partidas", {
+          method: "POST",
+          headers: cabeceras,
+          body: JSON.stringify(datos),
+          keepalive: true
+        }).catch(function(){});
+      } catch(e){}
+    }
+
+    // Estadísticas locales
+    const CLAVE_STATS = "scorpioqueen_stats_v2";
+    let estadisticaRegistrada = false;
+    function statsVacias(){ return {g: 0, p: 0, t: 0, racha: 0, mejor: 0, niveles: {}}; }
+
+    function leerStats(){
+      try{
+        const t = localStorage.getItem(CLAVE_STATS);
+        if(t){
+          const s = JSON.parse(t);
+          if(s && typeof s.g === "number" && s.niveles) return s;
+        }
+      } catch(e){}
+      return statsVacias();
+    }
+
+    function guardarStats(s){
+      try{ localStorage.setItem(CLAVE_STATS, JSON.stringify(s)); } catch(e){}
+    }
+
+    function registrarEstadistica(){
+      if(estadisticaRegistrada || modo !== "bot") return;
+      if(juego.history().length < 2) return;
+      estadisticaRegistrada = true;
+      const r = resultadoYMotivo().resultado;
+      const s = leerStats();
+      const lv = s.niveles[nivel] || {g: 0, p: 0, t: 0};
+      const gane = (r === "blancas" && colorHumano === "w") || (r === "negras" && colorHumano === "b");
+      if(r === "tablas"){ s.t++; lv.t++; }
+      else if(gane){ s.g++; lv.g++; s.racha++; if(s.racha > s.mejor) s.mejor = s.racha; }
+      else { s.p++; lv.p++; s.racha = 0; }
+      s.niveles[nivel] = lv;
+      guardarStats(s);
+    }
+
+    const NOMBRES_NIVEL = {"1": "Fácil", "2": "Intermedio", "3": "Difícil"};
+
+    function dibujarStats(){
+      const s = leerStats();
+      const total = s.g + s.p + s.t;
+      const resumen = document.getElementById("statsResumen");
+      const niveles = document.getElementById("statsNiveles");
+      resumen.innerHTML = "";
+      niveles.innerHTML = "";
+      if(total === 0){
+        resumen.innerHTML = "<p>Todavía no terminaste partidas contra la compu. Jugá una y vas a verla acá.</p>";
+        return;
+      }
+      const grilla = document.createElement("div");
+      grilla.className = "datos";
+      [["Jugadas", total], ["Ganadas", s.g], ["Perdidas", s.p], ["Tablas", s.t], ["Racha actual", s.racha], ["Mejor racha", s.mejor]].forEach(function(d){
+        const caja = document.createElement("div");
+        caja.className = "dato";
+        caja.innerHTML = "<b>" + d[1] + "</b><span>" + d[0] + "</span>";
+        grilla.appendChild(caja);
+      });
+      resumen.appendChild(grilla);
+
+      const tabla = document.createElement("table");
+      tabla.className = "tabla-niveles";
+      const cab = document.createElement("tr");
+      ["Nivel", "G", "P", "T"].forEach(function(t){
+        const th = document.createElement("th"); th.textContent = t; cab.appendChild(th);
+      });
+      tabla.appendChild(cab);
+      Object.keys(NOMBRES_NIVEL).forEach(function(k){
+        const lv = s.niveles[k];
+        if(!lv) return;
+        const fila = document.createElement("tr");
+        [NOMBRES_NIVEL[k], lv.g, lv.p, lv.t].forEach(function(v){
+          const td = document.createElement("td"); td.textContent = v; fila.appendChild(td);
+        });
+        tabla.appendChild(fila);
+      });
+      niveles.appendChild(tabla);
+    }
+
+    function abrirHoja(id){
+      const e = document.getElementById(id);
+      e.classList.add("abierta");
+      e.setAttribute("aria-hidden", "false");
+    }
+    function cerrarHoja(id){
+      const e = document.getElementById(id);
+      e.classList.remove("abierta");
+      e.setAttribute("aria-hidden", "true");
+    }
+    ["guia", "stats"].forEach(function(id){
+      document.getElementById(id).addEventListener("click", function(e){
+        if(e.target === this) cerrarHoja(id);
+      });
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ cerrarHoja("guia"); cerrarHoja("stats"); cerrarMenu(); }
+    });
+    document.getElementById("btnGuia").onclick = function(){ cerrarMenu(); abrirHoja("guia"); };
+    document.getElementById("cerrarGuia").onclick = function(){ cerrarHoja("guia"); };
+    document.getElementById("btnStats").onclick = function(){ cerrarMenu(); dibujarStats(); abrirHoja("stats"); };
+    document.getElementById("cerrarStats").onclick = function(){ cerrarHoja("stats"); };
+
+    let confirmandoBorrado = false;
+    document.getElementById("borrarStats").onclick = function(){
+      if(!confirmandoBorrado){
+        confirmandoBorrado = true;
+        this.textContent = "¿Seguro? Tocá de nuevo";
+        return;
+      }
+      confirmandoBorrado = false;
+      this.textContent = "Borrar estadísticas";
+      guardarStats(statsVacias());
+      dibujarStats();
+    };
+
+    const menuFondo = document.getElementById("menuFondo");
+    function abrirMenu(){
+      menuFondo.classList.add("abierto");
+      menuFondo.setAttribute("aria-hidden", "false");
+    }
+    function cerrarMenu(){
+      menuFondo.classList.remove("abierto");
+      menuFondo.setAttribute("aria-hidden", "true");
+    }
+    document.getElementById("btnMenuMovil").onclick = abrirMenu;
+    document.getElementById("btnAbrirAjustes").onclick = abrirMenu;
+    document.getElementById("cerrarMenu").onclick = cerrarMenu;
+    menuFondo.addEventListener("click", function(e){ if(e.target === menuFondo) cerrarMenu(); });
+
+    let finMostrado = false;
+
+    function textoFin(){
+      if(empateAcordado) return "Tablas (Empate) por acuerdo.";
+      if(tiempoAgotado) return "Se acabó el tiempo. Ganan las " + (tiempoAgotado === "w" ? "negras" : "blancas") + ".";
+      if(juego.in_checkmate()) return "¡Jaque mate! Ganan las " + (juego.turn() === "w" ? "negras" : "blancas") + ".";
+      if(juego.in_stalemate()) return "Tablas (Empate) por rey ahogado.";
+      if(juego.in_threefold_repetition()) return "Tablas (Empate) por repetición.";
+      if(juego.insufficient_material()) return "Tablas (Empate) por material insuficiente.";
+      if(juego.in_draw()) return "Tablas (Empate).";
+      return "Fin de la partida.";
+    }
+
+    function mostrarFin(){
+      if(finMostrado) return;
+      finMostrado = true;
+      document.getElementById("finTexto").textContent = textoFin();
+      document.getElementById("fin").classList.remove("oculto");
+    }
+    function cerrarFin(){ document.getElementById("fin").classList.add("oculto"); }
+    document.getElementById("revancha").onclick = function(){ cerrarFin(); nuevaPartida(); };
+    document.getElementById("cerrarFin").onclick = cerrarFin;
+
+    // Guardar / continuar partida local
+    const CLAVE_PARTIDA = "scorpioqueen_partida_v1";
+    const VIGENCIA_PARTIDA = 7 * 24 * 60 * 60 * 1000;
+
+    function leerPartidaLocal(){
+      try{
+        const t = localStorage.getItem(CLAVE_PARTIDA);
+        if(!t) return null;
+        const d = JSON.parse(t);
+        if(d && typeof d.pgn === "string" && d.pgn && typeof d.fecha === "number") return d;
+      } catch(e){}
+      return null;
+    }
+
+    function guardarPartidaLocal(){
+      try{
+        if(modo === "entrenamiento") return;
+        if(juego.game_over() || tiempoAgotado || empateAcordado) return;
+        if(juego.history().length < 1) return;
+        localStorage.setItem(CLAVE_PARTIDA, JSON.stringify({
+          pgn: juego.pgn(),
+          modo: modo,
+          nivel: nivel,
+          color: colorHumano,
+          minutos: Math.round(TIEMPO_INICIAL / 60000),
+          tiempoBlancas: tiempoBlancas,
+          tiempoNegras: tiempoNegras,
+          girado: girado,
+          fecha: Date.now()
+        }));
+      } catch(e){}
+    }
+
+    function borrarPartidaLocal(){
+      try{ localStorage.removeItem(CLAVE_PARTIDA); } catch(e){}
+    }
+
+    function cargarPartidaLocal(){
+      const datos = leerPartidaLocal();
+      document.getElementById("continuar").classList.add("oculto");
+      if(!datos) return;
+      try{
+        if(datos.modo === "bot" || datos.modo === "dos") document.getElementById("modo").value = datos.modo;
+        if(datos.nivel && NIVELES[datos.nivel]) document.getElementById("nivel").value = datos.nivel;
+        if(datos.color === "w" || datos.color === "b") document.getElementById("color").value = datos.color;
+        if([1, 3, 5, 10].indexOf(datos.minutos) >= 0) document.getElementById("tiempo").value = String(datos.minutos);
+        nuevaPartida();
+        cancelarBot();
+        if(!juego.load_pgn(datos.pgn)){ borrarPartidaLocal(); nuevaPartida(); return; }
+        if(typeof datos.tiempoBlancas === "number") tiempoBlancas = Math.max(0, Math.min(datos.tiempoBlancas, TIEMPO_INICIAL));
+        if(typeof datos.tiempoNegras === "number") tiempoNegras = Math.max(0, Math.min(datos.tiempoNegras, TIEMPO_INICIAL));
+        tiempoAgotado = null;
+        empateAcordado = false;
+        girado = !!datos.girado;
+        jugadasSonadas = juego.history().length;
+        origen = null;
+        actualizar();
+      } catch(e){ borrarPartidaLocal(); }
+    }
+
+    function mostrarTarjetaContinuar(){
+      const datos = leerPartidaLocal();
+      if(!datos) return;
+      if(Date.now() - datos.fecha > VIGENCIA_PARTIDA){ borrarPartidaLocal(); return; }
+      document.getElementById("continuar").classList.remove("oculto");
+    }
+
+    document.getElementById("btnContinuar").onclick = cargarPartidaLocal;
+    document.getElementById("btnEmpezarNuevo").onclick = function(){
+      document.getElementById("continuar").classList.add("oculto");
+      borrarPartidaLocal();
+      nuevaPartida();
+    };
+
+    function iniciarModoEntrenamiento(){
+      cerrarMenu();
+      cancelarBot();
+      detenerReloj();
+      modo = "entrenamiento";
+      document.getElementById("modo").value = "entrenamiento";
+      cargarPuzzle(puzzleActual);
+    }
+
+    function ciclarColorAleatorio(){
+      const sel = document.getElementById("color");
+      const opciones = ["r", "w", "b"];
+      const actual = sel.value;
+      const sig = opciones[(opciones.indexOf(actual) + 1) % opciones.length];
+      sel.value = sig;
+      if(modo === "entrenamiento"){
+        modo = "bot";
+        document.getElementById("modo").value = "bot";
+      }
+      nuevaPartida();
+      const txt = sig === "r" ? "Aleatorio" : (sig === "w" ? "Blancas" : "Negras");
+      document.getElementById("btnColorRapido").title = "Color: " + txt;
+    }
+
+    function toggleSonido(){
+      silenciado = !silenciado;
+      const b = document.getElementById("btnSonidoSidebar");
+      if(b) b.textContent = silenciado ? "🔇 Activar sonido" : "🔊 Silenciar";
+    }
+
+    function nuevaPartida(){
+      cerrarCoronacion();
+      cerrarFin();
+      finMostrado = false;
+      partidaGuardada = false;
+      estadisticaRegistrada = false;
+      empateAcordado = false;
+      cancelarBot();
+      modo = document.getElementById("modo").value;
+      nivel = document.getElementById("nivel").value;
+
+      if(modo === "entrenamiento"){
+        iniciarModoEntrenamiento();
+        return;
+      }
+      document.getElementById("cajaEntrenamiento").style.display = "none";
+
+      const eleccionColor = document.getElementById("color").value;
+      colorHumano = eleccionColor === "r" ? (Math.random() < 0.5 ? "w" : "b") : eleccionColor;
+      document.getElementById("descNivel").textContent = NIVELES[nivel].desc;
+
+      const soloBot = document.querySelectorAll(".solo-bot");
+      for(let i = 0; i < soloBot.length; i++){
+        soloBot[i].classList.toggle("oculto", modo !== "bot");
+      }
+
+      const blancas = document.getElementById("nombreBlancas");
+      const negras = document.getElementById("nombreNegras");
+      if(modo === "bot"){
+        blancas.textContent = colorHumano === "w" ? "Vos (blancas)" : "Compu (blancas)";
+        negras.textContent = colorHumano === "b" ? "Vos (negras)" : "Compu (negras)";
+        girado = colorHumano === "b";
+        iniciarMotor();
+      } else {
+        blancas.textContent = "Blancas";
+        negras.textContent = "Negras";
+        girado = false;
+      }
+
+      TIEMPO_INICIAL = parseInt(document.getElementById("tiempo").value, 10) * 60 * 1000;
+      juego.reset();
+      origen = null;
+      resaltadoAcierto = null;
+      resaltadoError = null;
+      reiniciarRelojes();
+      evaluarHeuristico();
+      actualizar();
+    }
+
+    function deshacerJugada(){
+      cerrarMenu();
+      cerrarCoronacion();
+      cancelarBot();
+      if(modo === "entrenamiento"){
+        cargarPuzzle(puzzleActual);
+        return;
+      }
+      if(empateAcordado){
+        empateAcordado = false;
+      }
+      juego.undo();
+      if(modo === "bot" && juego.turn() !== colorHumano) juego.undo();
+      origen = null;
+      actualizar();
+    }
+
+    tablero.addEventListener("click", function(e){
+      const el = e.target.closest(".casilla");
+      if(!el) return;
+      if(vistaJugada !== null){ irAJugada(juego.history().length); return; }
+      if(coronando || tiempoAgotado || empateAcordado) return;
+      if(modo !== "entrenamiento" && juego.game_over()) return;
+
+      const sq = el.dataset.sq;
+
+      if(modo === "entrenamiento"){
+        if(bloqueoEntrenamiento) return;
+        const p = juego.get(sq);
+        if(origen){
+          const valida = juego.moves({square:origen, verbose:true}).find(m => m.to === sq);
+          if(valida){
+            if(valida.flags.indexOf("p") >= 0){
+              coronando = {from: origen, to: sq};
+              mostrarCoronacion(juego.turn());
+              return;
+            }
+            procesarJugadaEntrenamiento(origen, sq);
+            return;
+          }
+        }
+        origen = (p && p.color === juego.turn() && sq !== origen) ? sq : null;
+        dibujar();
+        return;
+      }
+
+      if(modo === "bot" && juego.turn() !== colorHumano) return;
+      if(origen){
+        const valida = juego.moves({square:origen, verbose:true}).find(m => m.to === sq);
+        if(valida && valida.flags.indexOf("p") >= 0){
+          coronando = {from: origen, to: sq};
+          mostrarCoronacion(juego.turn());
+          return;
+        }
+        if(valida){
+          juego.move({from:origen, to:sq});
+          origen = null;
+          actualizar();
+          return;
+        }
+      }
+      const p = juego.get(sq);
+      origen = (p && p.color === juego.turn() && sq !== origen) ? sq : null;
+      dibujar();
+    });
+
+    document.getElementById("btnNuevaSidebar").onclick = function(){ borrarPartidaLocal(); nuevaPartida(); };
+    document.getElementById("btnNuevaRapida").onclick = function(){ borrarPartidaLocal(); nuevaPartida(); };
+    document.getElementById("deshacer").onclick = deshacerJugada;
+    document.getElementById("btnSonidoSidebar").onclick = toggleSonido;
+    document.getElementById("btnColorSidebar").onclick = ciclarColorAleatorio;
+    document.getElementById("btnColorRapido").onclick = ciclarColorAleatorio;
+    document.getElementById("btnStatsSidebar").onclick = function(){ dibujarStats(); abrirHoja("stats"); };
+    document.getElementById("btnTablasSidebar").onclick = declararTablas;
+
+    document.getElementById("btnPuzzleAnterior").onclick = function(){ cargarPuzzle(puzzleActual - 1); };
+    document.getElementById("btnPuzzleSiguiente").onclick = function(){ cargarPuzzle(puzzleActual + 1); };
+    document.getElementById("btnSalirEntrenamiento").onclick = salirEntrenamiento;
+
+    document.getElementById("modo").onchange = nuevaPartida;
+    document.getElementById("nivel").onchange = nuevaPartida;
+    document.getElementById("color").onchange = nuevaPartida;
+    document.getElementById("tiempo").onchange = nuevaPartida;
+
+    setInterval(function(){
+      if(modo !== "entrenamiento" && (juego.game_over() || tiempoAgotado || empateAcordado) && !finMostrado) actualizar();
+    }, 700);
+
+    nuevaPartida();
+    mostrarTarjetaContinuar();
   }
-  const p = juego.get(sq);
-  origen = (p && p.color === juego.turn() && sq !== origen) ? sq : null;
-  dibujar();
-});
 
-document.getElementById("nueva").onclick = function(){ cerrarMenu(); borrarPartidaLocal(); nuevaPartida(); };
-document.getElementById("deshacer").onclick = function(){
-  cerrarMenu();
-  cerrarCoronacion();
-  cancelarBot();
-  juego.undo();
-  // Contra la compu se deshacen las dos jugadas, así te toca mover otra vez.
-  if(modo === "bot" && juego.turn() !== colorHumano) juego.undo();
-  origen = null;
-  actualizar();
-};
-document.getElementById("girar").onclick = function(){ cerrarMenu(); girado = !girado; dibujar(); };
-document.getElementById("modo").onchange = nuevaPartida;
-document.getElementById("nivel").onchange = nuevaPartida;
-document.getElementById("color").onchange = nuevaPartida;
-document.getElementById("tiempo").onchange = nuevaPartida;
-
-// Red de seguridad: si la partida ya terminó y el cartel no apareció, lo muestra.
-setInterval(function(){
-  if((juego.game_over() || tiempoAgotado) && !finMostrado) actualizar();
-}, 700);
-
-nuevaPartida();
-mostrarTarjetaContinuar();
-});
+  // Intentar cargar chess.js local o por CDN y luego iniciar
+  function probarLocal(){
+    var s = document.createElement("script");
+    s.src = "libs/chess.min.js";
+    s.onload = iniciarCuandoListo;
+    s.onerror = function(){
+      var s2 = document.createElement("script");
+      s2.src = "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js";
+      s2.onload = iniciarCuandoListo;
+      s2.onerror = function(){
+        var s3 = document.createElement("script");
+        s3.src = "https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js";
+        s3.onload = iniciarCuandoListo;
+        s3.onerror = function(){
+          document.getElementById("estado").textContent = "Error al cargar chess.js. Revisá tu conexión.";
+        };
+        document.head.appendChild(s3);
+      };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s);
+  }
+  probarLocal();
+})();
 </script>
 </body>
 </html>
