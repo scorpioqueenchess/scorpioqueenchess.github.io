@@ -325,7 +325,6 @@ body{
     <button id="btnColorSidebar" class="btn-side">&#127922; Color aleatorio</button>
     <button id="btnSonidoSidebar" class="btn-side">&#128264; Silenciar</button>
     <button id="btnStatsSidebar" class="btn-side">&#128202; Estadísticas</button>
-    <button id="btnTablasSidebar" class="btn-side peligro">&#129309; Tablas (empate)</button>
     <button id="btnAbrirAjustes" class="btn-side">&#9881; Ajustes</button>
 
     <div class="sidebar-pie">
@@ -1716,7 +1715,6 @@ body{
     document.getElementById("btnColorSidebar").onclick = ciclarColorAleatorio;
     document.getElementById("btnColorRapido").onclick = ciclarColorAleatorio;
     document.getElementById("btnStatsSidebar").onclick = function(){ dibujarStats(); abrirHoja("stats"); };
-    document.getElementById("btnTablasSidebar").onclick = declararTablas;
 
     document.getElementById("btnPuzzleAnterior").onclick = function(){ cargarPuzzle(puzzleActual - 1); };
     document.getElementById("btnPuzzleSiguiente").onclick = function(){ cargarPuzzle(puzzleActual + 1); };
